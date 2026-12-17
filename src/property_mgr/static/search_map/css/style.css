@@ -1,0 +1,149 @@
+#city-list {
+    margin: 10px 0 50px 0;
+}
+
+#city-list .city {
+    margin-bottom: 10px;
+}
+
+#city-list .city-name {
+    font-size: large;
+}
+
+#city-list .areas {
+    padding: 5px 10px;
+}
+
+#city-list .areas a {
+    margin-bottom: 5px;
+    margin-right: 5px;
+}
+
+#search-conditions {
+    margin: 10px 0;
+}
+
+#search-conditions table {
+    width: 100%;
+    margin: 10px 0;
+}
+
+#search-conditions th {
+    padding: 8px 10px;
+    width: 140px;
+    background-color: #dddddd;
+    text-align: center;
+    border: #999999 solid 1px;
+}
+
+#search-conditions td {
+    padding: 8px 10px;
+    border: #999999 solid 1px;
+}
+
+#search-conditions .cond-num {
+    width: 100px;
+}
+
+#id_map {
+    width: 100%;
+    height: 400px;
+}
+
+#search-map {
+    margin: 10px 0;
+}
+
+#search-map .popup {
+    width: 300px;
+    padding: 5px;
+}
+
+#search-map .popup td {
+    padding: 2px;
+}
+
+#search-map .popup .location-name {
+    text-align: center;
+    font-size: larger;
+    font-weight: bold;
+    background-color: wheat;
+}
+
+#search-map .popup .location-image {
+    width: 40%;
+    vertical-align: top;
+}
+
+#search-map .popup .location-image .no-image {
+    padding: 20px 5px;
+    text-align: center;
+    background-color: lightgray;
+}
+
+#search-map .message {
+    padding: 4px 8px;
+    font-size: smaller;
+    background-color: lightgray;
+}
+
+#search-list {
+    margin: 10px 0;
+}
+
+#search-list .list-box {
+    margin: 5px;
+    padding: 8px;
+    border: solid 1px darkslategray;
+    height: 100%;
+}
+
+#search-list .location-name {
+    text-align: center;
+    font-size: larger;
+    font-weight: bold;
+    background-color: wheat;
+    padding: 4px;
+}
+
+#search-list .location-address {
+    font-size: smaller;
+    margin: 4px 0;
+}
+
+#search-list .location-image {
+    width: 100%;
+    height: 200px;
+    text-align: center;
+    overflow: hidden;
+    margin-bottom: 6px;
+}
+
+#search-list .location-image img {
+    max-height: 200px;
+    object-fit: cover;
+}
+
+#search-list .location-image .no-image {
+    width: 100%;
+    height: 100%;
+    background-color: lightgray;
+    display: table;
+}
+
+#search-list .location-image .no-image span {
+    font-size: x-large;
+    vertical-align: middle;
+    display: table-cell;
+}
+
+#search-list .location-item {
+    font-size: smaller;
+}
+
+@media screen and (min-width: 768px) {
+    #id_map {
+        width: 100%;
+        height: 600px;
+    }
+}

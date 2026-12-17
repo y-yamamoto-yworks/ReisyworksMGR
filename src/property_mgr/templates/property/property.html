@@ -1,0 +1,842 @@
+{% extends 'property_mgr/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block head_title %}物件情報 {{ property.property_type.name }} {{ property.name }}{% endblock %}
+{% block head %}
+    <meta name="referrer" content="no-referrer-when-downgrade">
+    <link rel="stylesheet" href="{% static 'lib/lightbox2/css/lightbox.min.css' %}">
+    <link rel="stylesheet" href="{% static 'property/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'property/css/style_ids.css' %}">
+{% endblock %}
+
+{% block page_top %}{% endblock %}
+{% block header %}{% endblock %}
+
+{% block h1_title %}
+    【物件詳細】 {{ property.property_type.name }} - {{ property.name }}
+{% endblock %}
+
+{% block contents %}
+    <div class="row mb-3">
+        <div class="col col-3 text-center">
+        {% if back_url %}
+            <a href="{% url 'property_edit_property' property.oid %}?back_url={{ escaped_back_url }}" class="btn btn-primary">編集</a>
+        {% else %}
+            <a href="{% url 'property_edit_property' property.oid %}" class="btn btn-primary">編集</a>
+        {% endif %}
+        </div>
+        <div class="col col-6 text-center"></div>
+        <div class="col col-3 text-center">
+        {% if back_url %}
+            <a href="{{ back_url }}" class="btn btn-secondary">戻る</a>
+        {% else %}
+            <input type="button" value="閉じる" onclick="window.close();" class="btn d-block mx-auto d-flex align-items-center btn-secondary">
+        {% endif %}
+        </div>
+    </div>
+
+    <div id="data-detail">
+        <div class="tab">
+            <ul class="tabs">
+                <li ref="main_page_tab" v-on:click="changeTabPage('main_page', $event)" class="active">物件情報</li>
+                <li ref="location_page_tab" v-on:click="changeTabPage('location_page', $event)">所在地</li>
+                <li ref="equipments_page_tab" v-on:click="changeTabPage('equipments_page', $event)">設備</li>
+                <li ref="pictures_page_tab" v-on:click="changeTabPage('pictures_page', $event)">画像</li>
+                <li ref="movies_page_tab" v-on:click="changeTabPage('movies_page', $event)">動画</li>
+                <li ref="panoramas_page_tab" v-on:click="changeTabPage('panoramas_page', $event)">パノラマ</li>
+                <li ref="files_page_tab" v-on:click="changeTabPage('files_page', $event)">ファイル</li>
+                <li ref="etc_page_tab" v-on:click="changeTabPage('etc_page', $event)">その他</li>
+            </ul>
+
+            <ul class="tab-pages">
+
+                <li v-if="activeTabPage === 'main_page'">
+                    <div class="row category-title">
+                        <div class="col col-12">
+                            【基本情報・取引条件】
+                            <a href="{% url 'property_ledger' property.oid %}" class="btn btn-sm btn-info" target="_blank" rel="noopener noreferrer">台帳表示</a>
+                        </div>
+                    </div>
+                    <div class="row category-contents">
+                        <div class="col col-12">
+                            <div>
+                                <span class="nowrap"><label>物件種別:</label>{{ property.property_type.name | default_if_none:'-----' }}</span>
+                                <span class="nowrap"><label>取引状況:</label>{{ property.property_status.name | default_if_none:'-----' }}</span>
+                                <span class="nowrap"><label>公開種別:</label>{{ property.property_publish_type.name | default_if_none:'-----' }}</span>
+                            </div>
+                            <div>
+                                <span class="nowrap"><label>媒介種別:</label>{{ property.brokerage_type.name | default_if_none:'-----' }}</span>
+                                {% if property.open_trader %}<span class="nowrap"><label>公開業者名:</label>{{ property.open_trader }}</span>{% endif %}
+                                {% if property.brokerage_comment %}<div><label>媒介コメント:</label>{{ property.brokerage_comment }}</div>{% endif %}
+                            </div>
+                            <div>
+                                <span class="nowrap"><label>担当部署:</label>{{ property.department.department_name | default_if_none:'-----' }}</span>
+                                <span class="nowrap"><label>担当スタッフ:</label>{{ property.staff.name | default_if_none:'-----' }}</span>
+                            </div>
+                            <div>
+                                <span class="nowrap"><label>レインズ登録:</label>{% if property.is_registered_reins %}登録済（{{ property.reins_register_date }}）{% else %}未登録{% endif %}</span>
+                            </div>
+                            <div>
+                                <span class="nowrap"><label>現況:</label>{{ property.property_condition.name | default_if_none:'-----' }}</span>
+                                {% if property.is_owner_change %}<span class="ms-1">【オーナーチェンジ】</span>{% endif %}
+                                {% if property.property_condition_comment %}<span class="nowrap">（{{ property.property_condition_comment }}）</span>{% endif %}
+                                <span class="nowrap"><label>引渡時期:</label>{{ property.handover_type.name | default_if_none:'-----' }}</span>
+                                {% if property.handover_comment %}<span class="nowrap">（{{ property.handover_comment }}）</span>{% endif %}
+                            </div>                            {% if property.status_note %}
+                            <div><label>状況備考:</label></div>
+                            <div>{{ property.status_note | linebreaksbr }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row category-title">
+                        <div class="col col-12">【価格・諸費用】</div>
+                    </div>
+                    <div class="row category-contents">
+                        <div class="col col-12">
+                            <div>
+                                <span class="nowrap"><label>価格:</label><strong class="fs-5 text-primary">{{ property.price_text }}</strong></span>
+                                {% if property.price_comment %}<span class="nowrap">（{{ property.price_comment }}）</span>{% endif %}
+                            </div>
+                            {% if property.contribution or property.contribution_comment %}
+                            <div>
+                                <span class="nowrap"><label>負担金等:</label>{{ property.contribution|intcomma }} 円</span>
+                                {% if property.contribution_comment %}<span class="nowrap">（{{ property.contribution_comment }}）</span>{% endif %}
+                            </div>
+                            {% endif %}
+                            <div>
+                                <span class="nowrap"><label>報酬形態:</label>{{ property.commission_type.name | default_if_none:'-----' }}</span>
+                                {% if property.commission_rate %}<span class="nowrap"><label>手数料率:</label>{{ property.commission_rate }} %</span>{% endif %}
+                                {% if property.commission_amount %}<span class="nowrap"><label>手数料額:</label>{{ property.commission_amount|intcomma }} 円</span>{% endif %}
+                            </div>
+                            {% if property.special_note %}
+                            <div><label>特別備考:</label></div>
+                            <div>{{ property.special_note | linebreaksbr }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row category-title">
+                        <div class="col col-12">【土地情報】</div>
+                    </div>
+                    <div class="row category-contents">
+                        <div class="col col-12">
+                            <div>
+                                <span class="nowrap"><label>土地面積:</label>{{ property.land_area | default_if_none:'-' }} ㎡（{{ property.land_area_type.name | default_if_none:'実測' }}）</span>
+                                {% if property.land_area_comment %}<span class="nowrap">（{{ property.land_area_comment }}）</span>{% endif %}
+                            </div>
+                            <div>
+                                <span class="nowrap"><label>私道負担:</label>{{ property.private_road_type.name | default_if_none:'無' }} {% if property.private_road_area %}{{ property.private_road_area }} ㎡{% endif %}</span>
+                                <span class="nowrap"><label>セットバック:</label>{{ property.setback_type.name | default_if_none:'無' }} {% if property.setback_area %}{{ property.setback_area }} ㎡{% endif %}</span>
+                            </div>
+                            <div>
+                                <span class="nowrap"><label>地目:</label> {{ property.land_category.name|default:'-----' }}</span>
+                                {% if property.current_land_category_id %}<span class="nowrap"><label>現況地目:</label> {{ property.current_land_category.name }}</span>{% endif %}
+                                {% if property.land_category_comment %}<span class="nowrap">（{{ property.land_category_comment }}）</span>{% endif %}
+                                <span class="nowrap"><label>土地権利:</label>{{ property.land_right.name | default_if_none:'-----' }}</span>
+                                <span class="nowrap"><label>土地状況:</label>{{ property.land_condition.name | default_if_none:'-----' }}</span>
+                                <span class="nowrap"><label>国土法届出:</label>{{ property.nlupa.name | default_if_none:'-----' }}</span>
+                            </div>
+                            <div>
+                                <span class="nowrap"><label>都市計画:</label>{{ property_location.city_planning.name | default_if_none:'-----' }}</span>
+                                <span class="nowrap"><label>用途地域:</label>{{ property_location.zoning.name | default_if_none:'-----' }}{% if property_location.zoning_comment %}（{{ property_location.zoning_comment }}）{% endif %}</span>
+                            </div>
+                            <div>
+                                <span class="nowrap"><label>建蔽率:</label>{{ property_location.building_coverage_ratio }} %{% if property_location.building_coverage_ratio_comment %}（{{ property_location.building_coverage_ratio_comment }}）{% endif %}</span>
+                                <span class="nowrap"><label>容積率:</label>{{ property_location.floor_area_ratio }} %{% if property_location.floor_area_ratio_comment %}（{{ property_location.floor_area_ratio_comment }}）{% endif %}</span>
+                            </div>
+                            <div>
+                                <span class="nowrap"><label>建築条件:</label>{{ property.conditional_land.name | default_if_none:'-----' }}</span>
+                                <span class="nowrap"><label>最適用途:</label>{{ property.best_use.name | default_if_none:'-----' }}</span>
+                                <span class="nowrap"><label>地勢:</label>{{ property_location.terrain.name | default_if_none:'-----' }}</span>
+                            </div>
+                            {% if property.conditional_land_note %}
+                            <div><label>建築条件備考:</label></div>
+                            <div>{{ property.conditional_land_note | linebreaksbr }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row category-title">
+                        <div class="col col-12">【建物情報】</div>
+                    </div>
+                    <div class="row category-contents">
+                        <div class="col col-12">
+                            <div>
+                                <span class="nowrap"><label>構造:</label>{{ property.structure.name | default_if_none:'-----' }}</span>
+                                <span class="nowrap"><label>階数:</label>地上 {{ property.building_floors }} 階 / 地下 {{ property.building_undergrounds }} 階</span>
+                                <span class="nowrap"><label>築年月:</label>{{ property.build_year }}年{{ property.build_month }}月</span>
+                                {% if property.building_direction_id %}<span class="nowrap"><label>建物向き:</label>{{ property.building_direction.name }}</span>{% endif %}
+                             </div>
+                            <div>
+                                <span class="nowrap"><label>延床面積:</label>{{ property.total_floor_area }} ㎡</span>
+                                {% if property.first_floor_area %}<span class="nowrap"><label>1F:</label>{{ property.first_floor_area }} ㎡</span>{% endif %}
+                                {% if property.second_floor_area %}<span class="nowrap"><label>2F:</label>{{ property.second_floor_area }} ㎡</span>{% endif %}
+                                {% if property.third_floor_area %}<span class="nowrap"><label>3F:</label>{{ property.third_floor_area }} ㎡</span>{% endif %}
+                            </div>
+                            <div class="d-flex flex-wrap align-items-baseline column-gap-3 row-gap-1">
+                                <div>
+                                    <span class="nowrap"><label>間取り:</label>{{ property.layout_type.name | default_if_none:'-----' }}</span>
+                                    {% if property.layout_comment %}<span class="nowrap">（{{ property.layout_comment }}）</span>{% endif %}
+                                </div>
+                                {% if property.layout_detail_text %}
+                                <div>
+                                    <span>{{ property.layout_detail_text }}</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <span class="nowrap"><label>建築確認:</label>{{ property.building_permit.name | default_if_none:'-----' }}</span>
+                                {% if property.building_permit_no %}<span class="nowrap"><label>確認番号:</label>{{ property.building_permit_no }}</span>{% endif %}
+                            </div>
+                            {% if property.house_parking_comment %}
+                            <div><label>戸建駐車場コメント:</label></div>
+                            <div>{{ property.house_parking_comment | linebreaksbr }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if property.property_type and property.property_type.is_condo %}
+                    <div class="row category-title">
+                        <div class="col col-12">【分譲マンション情報】</div>
+                    </div>
+                    <div class="row category-contents">
+                        <div class="col col-12">
+                            <div>
+                                {% if property_location.building_name or property_location.building_no %}
+                                    <span class="fw-bold">建物名称:</span>
+                                    {% if property_location.building_name %}{{ property_location.building_name }}{% endif %}
+                                    {% if property_location.building_no %}<span class="ms-1">{{ property_location.building_no }}棟</span>{% endif %}
+                                {% endif %}
+                                {% if property.room_no %}
+                                <span class="nowrap"><label>部屋番号:</label>{{ property.room_no }} 号室</span>
+                                {% endif %}
+                                <span class="nowrap"><label>所在階:</label>{{ property.room_floor }} 階</span>
+                                <span class="nowrap"><label>部屋向き:</label>{{ property.room_direction.name | default_if_none:'-----' }}</span>
+                            </div>
+                            <div>
+                                <span class="nowrap"><label>専有面積:</label>{{ property.room_area }} ㎡（{{ property.room_area_type.name | default_if_none:'壁芯' }}）</span>
+                                <span class="nowrap"><label>室外空間:</label>{{ property.balcony_area }} ㎡（{{ property.balcony_type.name | default_if_none:'無' }}）</span>
+                            </div>
+                            <div>
+                                <span class="nowrap"><label>管理費:</label>{{ property.maintenance_fee|intcomma }} 円</span>
+                                <span class="nowrap"><label>修繕積立金:</label>{{ property.reserve_fund|intcomma }} 円</span>
+                            </div>
+                            <div>
+                                <span class="nowrap"><label>管理形態:</label>{{ property.condo_management.name | default_if_none:'-----' }}</span>
+                                <span class="nowrap"><label>管理人:</label>{{ property.condo_caretaker_type.name | default_if_none:'-----' }}</span>
+                                <span class="nowrap"><label>管理会社:</label>{{ property.management_company | default_if_none:'-----' }}</span>
+                            </div>
+                            <div>
+                                <span class="nowrap"><label>施工会社:</label>{{ property.construction_company | default_if_none:'-----' }}</span>
+                                <span class="nowrap"><label>総戸数:</label>{{ property.sale_building_rooms }} 戸</span>
+                            </div>
+                            <div>
+                                <span class="nowrap"><label>駐車場:</label>{{ property.condo_parking.name | default_if_none:'無' }}</span>
+                                <span class="nowrap"><label>駐輪場:</label>{{ property.condo_bike_parking.name | default_if_none:'無' }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if property.business_use_type_id or property.has_sale_info %}
+                    <div class="row category-title">
+                        <div class="col col-12">【その他物件情報】</div>
+                    </div>
+                    <div class="row category-contents">
+                        <div class="col col-12">
+                            {% if property.sale_building_rooms > 0 or property.sale_lower_price > 0 %}
+                            <div>
+                                {% if property.sale_building_rooms > 0 %}
+                                <span class="nowrap"><label>販売戸数:</label>{{ property.sale_building_rooms }} 戸</span>
+                                {% endif %}
+                                {% if property.sale_lower_price > 0 %}
+                                <span class="nowrap"><label>販売価格帯:</label>{{ property.sale_lower_price_text }}{% if property.sale_upper_price > 0 %} 〜 {{ property.sale_upper_price_text }}{% endif %}</span>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                            {% if property.sale_lower_most_price_range > 0 or property.sale_most_price_range_rooms > 0 %}
+                            <div>
+                                {% if property.sale_lower_most_price_range > 0 %}
+                                <span class="nowrap"><label>最多価格帯:</label>{{ property.sale_lower_most_price_range_text }}{% if property.sale_upper_most_price_range > 0 %} 〜 {{ property.sale_upper_most_price_range_text }}{% endif %}</span>
+                                {% endif %}
+                                {% if property.sale_most_price_range_rooms > 0 %}
+                                <span class="nowrap"><label>最多価格帯戸数:</label>{{ property.sale_most_price_range_rooms }} 戸</span>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                            {% if property.business_use_type_id %}
+                            <div>
+                                <span class="nowrap"><label>事業用種別:</label>{{ property.business_use_type.name | default_if_none:'-----' }}</span>
+                            </div>
+                            {% if property.business_use_yield_note %}
+                            <div><label>利回り備考:</label></div>
+                            <div>{{ property.business_use_yield_note | linebreaksbr }}</div>
+                            {% endif %}
+                            {% if property.business_use_comment %}
+                            <div><label>事業用コメント:</label></div>
+                            <div>{{ property.business_use_comment | linebreaksbr }}</div>
+                            {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="row category-title">
+                        <div class="col col-12">【売主・登記情報】</div>
+                    </div>
+                    <div class="row category-contents">
+                        <div class="col col-12">
+                            <div>
+                                <span class="nowrap"><label>売主氏名:</label>{{ property.seller_name | default_if_none:'-----' }}</span>
+                                <span class="nowrap"><label>電話番号1:</label>{{ property.seller_tel1 | default_if_none:'-' }}</span>
+                                <span class="nowrap"><label>電話番号2:</label>{{ property.seller_tel2 | default_if_none:'-' }}</span>
+                            </div>
+                            <div>
+                                <label>売主住所:</label>{{ property.seller_address | default_if_none:'-----' }}
+                            </div>
+                            {% if property.seller_note %}
+                            <div><label>売主備考:</label></div>
+                            <div>{{ property.seller_note | linebreaksbr }}</div>
+                            {% endif %}
+                            <hr>
+                            <div>
+                                <span class="nowrap"><label>登記名義人:</label>{{ property.registered_holder_name | default_if_none:'-----' }}</span>
+                                <span class="nowrap"><label>不動産番号:</label>{{ property.property_no | default_if_none:'-----' }}</span>
+                            </div>
+                            <div>
+                                <label>登記所在地:</label>{{ property.registered_address | default_if_none:'-----' }}
+                            </div>
+                            {% if property.registered_comment %}
+                            <div><label>登記コメント:</label></div>
+                            <div>{{ property.registered_comment | linebreaksbr }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row category-title">
+                        <div class="col col-12">【WEB掲載情報】</div>
+                    </div>
+                    <div class="row category-contents">
+                        <div class="col col-12">
+                            <div>
+                                <span class="nowrap">
+                                    <label>WEB掲載:</label>
+                                    {% if property.is_publish_web %}
+                                        <span class="badge bg-success">掲載する</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">掲載しない</span>
+                                    {% endif %}
+                                </span>
+                            </div>
+                            {% if property.web_appeal_copy %}
+                            <div>
+                                <label>WEBアピールコピー:</label>{{ property.web_appeal_copy }}
+                            </div>
+                            {% endif %}
+                            {% if property.web_appeal %}
+                            <div><label>WEBアピール:</label></div>
+                            <div>{{ property.web_appeal | linebreaksbr }}</div>
+                            {% endif %}
+                            {% if property.web_note %}
+                            <div><label>WEB備考:</label></div>
+                            <div>{{ property.web_note | linebreaksbr }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </li>
+
+                <li v-if="activeTabPage === 'location_page'">
+                    <div class="row category-title">
+                        <div class="col col-12">
+                            【所在地情報】
+                            {% if property_location %}
+                            <a href="{% url 'property_property_location' property_location.oid %}" class="btn btn-sm btn-info" target="_blank" rel="noopener noreferrer">物件所在地</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="row category-contents">
+                        <div class="col col-12">
+                            {% if property_location.hide_search_map %}
+                            <div class="pt-1">
+                                <span class="text-danger fw-bold">【地図検索非表示】</span>
+                            </div>
+                            {% endif %}
+                            <div>
+                                <span class="nowrap"><label>種別:</label>{{ property_location.property_location_type.name | default_if_none:'-----' }}</span>
+                                <span class="nowrap"><label>所在地名:</label>{{ property_location.name | default_if_none:'' }}</span>
+                            </div>
+                            <div>
+                                <label>住所:</label>
+                                {% if property_location.postal_code %}〒{{ property_location.postal_code }}&nbsp;{% endif %}
+                                {{ property_location.pref.name | default_if_none:'' }}{{ property_location.city.name | default_if_none:'' }}{{ property_location.town_address | default_if_none:'' }} {{ property_location.house_no | default_if_none:'' }}
+                            </div>
+                            {% if property_location.building_name or property_location.building_no %}
+                            <div>
+                                <span class="nowrap"><label>建物名:</label>{{ property_location.building_name | default_if_none:'' }}</span>
+                                <span class="nowrap"><label>棟名:</label>{{ property_location.building_no | default_if_none:'' }}</span>
+                                {% if property_location.building_kana %}<span class="nowrap"><label>建物カナ:</label>{{ property_location.building_kana }}</span>{% endif %}
+                            </div>
+                            {% endif %}
+                            <div>
+                                <span class="nowrap"><label>エリア:</label>{{ property_location.area.name | default_if_none:'-----' }}</span>
+                                <span class="nowrap"><label>小学校区:</label>{{ property_location.elementary_school.name | default_if_none:'-----' }} {% if property_location.elementary_school_distance %}{{ property_location.elementary_school_distance }} m{% endif %}</span>
+                                <span class="nowrap"><label>中学校区:</label>{{ property_location.junior_high_school.name | default_if_none:'-----' }} {% if property_location.junior_high_school_distance %}{{ property_location.junior_high_school_distance }} m{% endif %}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row category-title">
+                        <div class="col col-12">【最寄り駅・交通】</div>
+                    </div>
+                    <div class="row category-contents">
+                        <div class="col col-12">
+                            {% if property_location.station1 and property_location.station1.id != 0 %}
+                                <div class="py-1">
+                                    <label>1:</label>
+                                    {{ property_location.station1.railway.name }} {{ property_location.station1.name }}駅まで{{ property_location.arrival_type1.name }}{{ property_location.station_time1 }}分
+                                    {% if property_location.arrival_type1.id == 2 and property_location.bus_stop1 %}
+                                        （バス停 {{ property_location.bus_stop1 }}{% if property_location.bus_stop_time1 %}まで徒歩{{ property_location.bus_stop_time1 }}分{% endif %}）
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+
+                            {% if property_location.station2 and property_location.station2.id != 0 %}
+                                <div class="py-1">
+                                    <label>2:</label>
+                                    {{ property_location.station2.railway.name }} {{ property_location.station2.name }}駅まで{{ property_location.arrival_type2.name }}{{ property_location.station_time2 }}分
+                                    {% if property_location.arrival_type2.id == 2 and property_location.bus_stop2 %}
+                                        （バス停 {{ property_location.bus_stop2 }}{% if property_location.bus_stop_time2 %}まで徒歩{{ property_location.bus_stop_time2 }}分{% endif %}）
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+
+                            {% if property_location.station3 and property_location.station3.id != 0 %}
+                                <div class="py-1">
+                                    <label>3:</label>
+                                    {{ property_location.station3.railway.name }} {{ property_location.station3.name }}駅まで{{ property_location.arrival_type3.name }}{{ property_location.station_time3 }}分
+                                    {% if property_location.arrival_type3.id == 2 and property_location.bus_stop3 %}
+                                        （バス停 {{ property_location.bus_stop3 }}{% if property_location.bus_stop_time3 %}まで徒歩{{ property_location.bus_stop_time3 }}分{% endif %}）
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+
+                            {% if property_location.other_transportation %}
+                                <div class="py-1">
+                                    <label>その他交通:</label>{{ property_location.other_transportation }}
+                                </div>
+                            {% endif %}
+
+                            {% if not property_location.station1_id and not property_location.station2_id and not property_location.station3_id and not property_location.other_transportation %}
+                                <div class="text-muted">最寄り駅の登録はありません</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row category-title">
+                        <div class="col col-12">【接道状況】</div>
+                    </div>
+                    <div class="row category-contents">
+                        <div class="col col-12">
+                            {% if property_location.road_frontage_type and property_location.road_frontage_type.id != 0 %}
+                                <div class="py-1">
+                                    <label>接道種別:</label>{{ property_location.road_frontage_type.name }}
+                                </div>
+                            {% endif %}
+
+                            {% if property_location.road_text1 %}
+                                <div class="py-1"><label>接道1:</label>{{ property_location.road_text1 }}</div>
+                            {% endif %}
+                            {% if property_location.road_text2 %}
+                                <div class="py-1"><label>接道2:</label>{{ property_location.road_text2 }}</div>
+                            {% endif %}
+                            {% if property_location.road_text3 %}
+                                <div class="py-1"><label>接道3:</label>{{ property_location.road_text3 }}</div>
+                            {% endif %}
+                            {% if property_location.road_text4 %}
+                                <div class="py-1"><label>接道4:</label>{{ property_location.road_text4 }}</div>
+                            {% endif %}
+
+                            {% if not property_location.road_text1 and not property_location.road_text2 and not property_location.road_text3 and not property_location.road_text4 and not property_location.road_frontage_type_id %}
+                                <div class="text-muted py-1">接道情報の登録はありません</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row category-title">
+                        <div class="col col-12">【法令上の制限・地勢】</div>
+                    </div>
+                    <div class="row category-contents">
+                        <div class="col col-12">
+                            <div class="py-1">
+                                <span class="nowrap"><label>都市計画:</label>{{ property_location.city_planning.name|default:'-----' }}</span>
+                                <span class="nowrap"><label>用途地域:</label>{{ property_location.zoning.name|default:'-----' }}{% if property_location.zoning_comment %}（{{ property_location.zoning_comment }}）{% endif %}</span>
+                                <span class="nowrap"><label>地勢:</label>{{ property_location.terrain.name|default:'-----' }}</span>
+                            </div>
+                            <div class="py-1">
+                                <span class="nowrap"><label>建蔽率:</label>{{ property_location.building_coverage_ratio|default:'--' }}%{% if property_location.building_coverage_ratio_comment %}（{{ property_location.building_coverage_ratio_comment }}）{% endif %}</span>
+                                <span class="nowrap"><label>容積率:</label>{{ property_location.floor_area_ratio|default:'--' }}%{% if property_location.floor_area_ratio_comment %}（{{ property_location.floor_area_ratio_comment }}）{% endif %}</span>
+                            </div>
+                            {% if property_location.special_use_district %}
+                            <div class="py-1">
+                                <label>特別用途地区:</label>{{ property_location.special_use_district }}
+                            </div>
+                            {% endif %}
+                            {% if property_location.other_regulation %}
+                            <div class="py-1">
+                                <label>その他規制:</label>{{ property_location.other_regulation }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row category-title">
+                        <div class="col col-12">【地図・緯度経度】</div>
+                    </div>
+                    <div class="row category-contents">
+                        <div class="col col-12">
+                            <div class="row py-1 justify-content-center">
+                                <div class="col col-auto">
+                                    <div>
+                                        <label>緯度:</label>{{ property_location.lat }}
+                                        <label>経度:</label>{{ property_location.lng }}
+                                        {% if property_location.hide_search_map %}
+                                            <span class="text-danger ms-3">【地図検索非表示】</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row py-1 justify-content-center">
+                                <div class="col col-auto w-100 d-flex justify-content-center">
+                                    {% if property_location.lat > 0 and property_location.lng > 0 %}
+                                    <div id="id_map"></div>
+                                    {% else %}
+                                    <p class="text-muted">緯度・経度が設定されていません。</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row category-title">
+                        <div class="col col-12">【周辺施設】</div>
+                    </div>
+                    <div class="row category-contents">
+                        <div class="col col-12">
+                            <div class="row sub-list-row">
+                                <div class="col col-3 col-lg-2 py-2 text-center"><label>種別</label></div>
+                                <div class="col col-5 col-lg-6 py-2 text-center"><label>施設名</label></div>
+                                <div class="col col-2 col-lg-2 py-2 text-center"><label>距離</label></div>
+                                <div class="col col-2 col-lg-2 py-2 text-center"><label>優先順</label></div>
+                            </div>
+                            {% for item in facilities %}
+                            <div class="row sub-list-row">
+                                <div class="col col-3 col-lg-2 py-2 col-form-label text-center">{{ item.facility.name }}</div>
+                                <div class="col col-5 col-lg-6 py-2 col-form-label text-center">{{ item.facility_name | default_if_none:'' }}</div>
+                                <div class="col col-2 col-lg-2 py-2 col-form-label text-center">{{ item.distance }} m</div>
+                                <div class="col col-2 col-lg-2 py-2 col-form-label text-center">{{ item.priority }}</div>
+                            </div>
+                            {% empty %}
+                            <p class="text-muted p-3">登録された周辺施設はありません。</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    {% if property_location.around_comment %}
+                    <div class="row category-title">
+                        <div class="col col-12">【周辺環境コメント】</div>
+                    </div>
+                    <div class="row category-contents">
+                        <div class="col col-12">
+                            <div>{{ property_location.around_comment | linebreaksbr }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="row category-title">
+                        <div class="col col-12">【所在地画像】</div>
+                    </div>
+                    <div class="row category-contents">
+                        <div class="col col-12">
+                            <div class="row image-items">
+                            {% for item in location_pictures %}
+                                <div class="col col-2 text-center image-item">
+                                    <div>
+                                        <a href="/viewer/public_media/property_locations/{{ property_location.file_oid }}/pictures/{{ item.file_name }}" data-lightbox="location-pictures">
+                                            <img src="/viewer/public_media/property_locations/{{ property_location.file_oid }}/thumbnails/{{ item.file_name }}" alt="{{ item.picture_type.name }}" class="img-fluid">
+                                        </a>
+                                    </div>
+                                    <div><label>{{ item.picture_type.name }}</label></div>
+                                    {% if item.comment %}<div>{{ item.comment }}</div>{% endif %}
+                                </div>
+                            {% empty %}
+                                <p class="text-muted p-3">登録された所在地画像はありません。</p>
+                            {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if property_location.property_location_note %}
+                    <div class="row category-title">
+                        <div class="col col-12">【所在地備考】</div>
+                    </div>
+                    <div class="row category-contents">
+                        <div class="col col-12">
+                            <div>{{ property_location.property_location_note | linebreaksbr }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </li>
+
+                <li v-if="activeTabPage === 'equipments_page'">
+                    <span id="equipment-anchor" class="anchor-link"></span>
+                    <div class="row category-title">
+                        <div class="col col-12">
+                            【物件設備】
+                            <a href="{% url 'property_create_property_equipment' property.oid %}?back_url={% url 'property_property' property.oid %}%3Fpage=equipments_page%23equipment-anchor" class="btn btn-sm btn-info">追加</a>
+                        </div>
+                    </div>
+                    <div class="row category-contents">
+                        <div class="col col-12">
+                            <div class="row sub-list-row">
+                                <div class="col col-3 col-lg-2 py-2 text-center"><label>カテゴリ</label></div>
+                                <div class="col col-4 col-lg-4 py-2 text-center"><label>設備名</label></div>
+                                <div class="col col-3 col-lg-4 py-2 text-center"><label>備考</label></div>
+                                <div class="col col-2 col-lg-2 py-2"></div>
+                            </div>
+                            {% for item in equipments %}
+                            <div class="row sub-list-row align-items-center">
+                                <div class="col col-3 col-lg-2 py-2 col-form-label text-center">
+                                    {{ item.equipment.category.name|default_if_none:'' }}
+                                </div>
+                                <div class="col col-4 col-lg-4 py-2 col-form-label text-center">
+                                    {{ item.equipment.name|default_if_none:'' }}
+                                </div>
+                                <div class="col col-3 col-lg-4 py-2 col-form-label text-center">
+                                    {{ item.note|default_if_none:'' }}
+                                </div>
+                                <div class="col col-2 col-lg-2 py-2 text-center">
+                                    <a href="{% url 'property_edit_property_equipment' property.oid item.id %}?back_url={% url 'property_property' property.oid %}%3Fpage=equipments_page%23equipment-anchor" class="btn btn-sm btn-outline-primary">編集</a>
+                                    <a href="{% url 'property_delete_property_equipment' property.oid item.id %}?back_url={% url 'property_property' property.oid %}%3Fpage=equipments_page%23equipment-anchor" class="btn btn-sm btn-outline-danger">削除</a>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <p class="text-muted p-3">登録された設備はありません。</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </li>
+
+                <li v-if="activeTabPage === 'pictures_page'">
+                    <span id="picture-anchor" class="anchor-link"></span>
+                    <div class="row category-title">
+                        <div class="col col-12">
+                            【物件画像】
+                            <a href="{% url 'property_upload_property_picture' property.oid %}?back_url={% url 'property_property' property.oid %}%3Fpage=pictures_page%23picture-anchor" class="btn btn-sm btn-info">追加</a>
+                        </div>
+                    </div>
+                    <div class="row category-contents">
+                        <div class="col col-12">
+                            <div class="row image-items">
+                            {% for item in pictures %}
+                                <div class="col col-3 col-md-2 text-center image-item">
+                                    <div>
+                                        <a href="/viewer/public_media/property_locations/{{ property.property_location.file_oid }}/pictures/{{ item.file_name }}" data-lightbox="property-pictures">
+                                            <img src="/viewer/public_media/property_locations/{{ property.property_location.file_oid }}/thumbnails/{{ item.file_name }}" alt="{{ item.picture_type.name }}" class="img-fluid border">
+                                        </a>
+                                    </div>
+                                    <div>
+                                        <label>{{ item.picture_type.name }}</label>
+                                        {% if not item.is_publish_web %}
+                                            <span class="badge bg-secondary ms-1">非公開</span>
+                                        {% endif %}
+                                    </div>
+                                    {% if item.comment %}<div><small>{{ item.comment }}</small></div>{% endif %}
+                                    <div class="mt-2">
+                                        <a href="{% url 'property_edit_property_picture' property.oid item.id %}?back_url={% url 'property_property' property.oid %}%3Fpage=pictures_page%23picture-anchor" class="btn btn-sm btn-outline-primary">編集</a>
+                                        <a href="{% url 'property_delete_property_picture' property.oid item.id %}?back_url={% url 'property_property' property.oid %}%3Fpage=pictures_page%23picture-anchor" class="btn btn-sm btn-outline-danger">削除</a>
+                                    </div>
+                                </div>
+                            {% empty %}
+                                <p class="text-muted p-3">登録された画像はありません。</p>
+                            {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </li>
+
+                <li v-if="activeTabPage === 'movies_page'">
+                    <span id="movie-anchor" class="anchor-link"></span>
+                    <div class="row category-title">
+                        <div class="col col-12">
+                            【物件動画】
+                            <a href="{% url 'property_upload_property_movie' property.oid %}?back_url={% url 'property_property' property.oid %}%3Fpage=movies_page%23movie-anchor" class="btn btn-sm btn-info">追加</a>
+                        </div>
+                    </div>
+                    <div class="row category-contents">
+                        <div class="col col-12">
+                            <div class="row sub-list-row">
+                                <div class="col col-3 col-lg-2 py-2 text-center"><label>種別</label></div>
+                                <div class="col col-5 col-lg-4 py-2 text-center"><label>コメント</label></div>
+                                <div class="col col-2 col-lg-1 py-2 text-center"><label>優先順</label></div>
+                                <div class="col col-2 col-lg-5 py-2"></div>
+                            </div>
+                            {% for item in movies %}
+                            <div class="row sub-list-row align-items-center">
+                                <div class="col col-3 col-lg-2 py-2 col-form-label text-center">
+                                    <a href="/viewer/public_media/property_locations/{{ property.property_location.file_oid }}/movies/{{ item.file_name }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                                        {{ item.movie_type.name }}
+                                    </a>
+                                </div>
+                                <div class="col col-5 col-lg-4 py-2 col-form-label text-center">
+                                    {{ item.comment|default_if_none:'' }}
+                                </div>
+                                <div class="col col-2 col-lg-1 py-2 col-form-label text-center">
+                                    {{ item.priority }}
+                                </div>
+                                <div class="col col-2 col-lg-5 py-2 text-center">
+                                    <a href="{% url 'property_edit_property_movie' property.oid item.id %}?back_url={% url 'property_property' property.oid %}%3Fpage=movies_page%23movie-anchor" class="btn btn-sm btn-outline-primary">編集</a>
+                                    <a href="{% url 'property_delete_property_movie' property.oid item.id %}?back_url={% url 'property_property' property.oid %}%3Fpage=movies_page%23movie-anchor" class="btn btn-sm btn-outline-danger">削除</a>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <p class="text-muted p-3">登録された動画はありません。</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </li>
+
+                <li v-if="activeTabPage === 'panoramas_page'">
+                    <span id="panorama-anchor" class="anchor-link"></span>
+                    <div class="row category-title">
+                        <div class="col col-12">
+                            【物件パノラマ】
+                            <a href="{% url 'property_upload_property_panorama' property.oid %}?back_url={% url 'property_property' property.oid %}%3Fpage=panoramas_page%23panorama-anchor" class="btn btn-sm btn-info">追加</a>
+                        </div>
+                    </div>
+                    <div class="row category-contents">
+                        <div class="col col-12">
+                            <div class="row sub-list-row">
+                                <div class="col col-3 col-lg-2 py-2 text-center"><label>種別</label></div>
+                                <div class="col col-5 col-lg-4 py-2 text-center"><label>コメント</label></div>
+                                <div class="col col-2 col-lg-1 py-2 text-center"><label>優先順</label></div>
+                                <div class="col col-2 col-lg-5 py-2"></div>
+                            </div>
+                            {% for item in panoramas %}
+                            <div class="row sub-list-row align-items-center">
+                                <div class="col col-3 col-lg-2 py-2 col-form-label text-center">
+                                    {{ item.panorama_type.name }}
+                                </div>
+                                <div class="col col-5 col-lg-4 py-2 col-form-label text-center">
+                                    {{ item.comment|default_if_none:'' }}
+                                </div>
+                                <div class="col col-2 col-lg-1 py-2 col-form-label text-center">
+                                    {{ item.priority }}
+                                </div>
+                                <div class="col col-2 col-lg-5 py-2 text-center">
+                                    <a href="{% url 'property_edit_property_panorama' property.oid item.id %}?back_url={% url 'property_property' property.oid %}%3Fpage=panoramas_page%23panorama-anchor" class="btn btn-sm btn-outline-primary">編集</a>
+                                    <a href="{% url 'property_delete_property_panorama' property.oid item.id %}?back_url={% url 'property_property' property.oid %}%3Fpage=panoramas_page%23panorama-anchor" class="btn btn-sm btn-outline-danger">削除</a>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <p class="text-muted p-3">登録されたパノラマはありません。</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </li>
+
+                <li v-if="activeTabPage === 'files_page'">
+                    <span id="file-anchor" class="anchor-link"></span>
+                    <div class="row category-title">
+                        <div class="col col-12">
+                            【物件ファイル】
+                            <a href="{% url 'property_upload_property_file' property.oid %}?back_url={% url 'property_property' property.oid %}%3Fpage=files_page%23file-anchor" class="btn btn-sm btn-info">追加</a>
+                        </div>
+                    </div>
+                    <div class="row category-contents">
+                        <div class="col col-12">
+                            <div class="row sub-list-row">
+                                <div class="col col-3 col-lg-3 py-2 text-center"><label>タイトル</label></div>
+                                <div class="col col-4 col-lg-4 py-2 text-center"><label>コメント</label></div>
+                                <div class="col col-2 col-lg-2 py-2 text-center"><label>優先順</label></div>
+                                <div class="col col-3 col-lg-3 py-2"></div>
+                            </div>
+                            {% for item in files %}
+                            <div class="row sub-list-row align-items-center">
+                                <div class="col col-3 col-lg-3 py-2 col-form-label text-center">
+                                    <a href="/viewer/public_media/property_locations/{{ property.property_location.file_oid }}/files/{{ item.file_name }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                                        {{ item.file_title|default_if_none:'' }}
+                                    </a>
+                                </div>
+                                <div class="col col-4 col-lg-4 py-2 col-form-label text-center">
+                                    {{ item.comment|default_if_none:'' }}
+                                </div>
+                                <div class="col col-2 col-lg-2 py-2 col-form-label text-center">
+                                    {{ item.priority }}
+                                </div>
+                                <div class="col col-3 col-lg-3 py-2 text-center">
+                                    <a href="{% url 'property_edit_property_file' property.oid item.id %}?back_url={% url 'property_property' property.oid %}%3Fpage=files_page%23file-anchor" class="btn btn-sm btn-outline-primary">編集</a>
+                                    <a href="{% url 'property_delete_property_file' property.oid item.id %}?back_url={% url 'property_property' property.oid %}%3Fpage=files_page%23file-anchor" class="btn btn-sm btn-outline-danger">削除</a>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <p class="text-muted p-3">登録されたファイルはありません。</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </li>
+
+                <li v-if="activeTabPage === 'etc_page'">
+                    <div class="row category-title">
+                        <div class="col col-12">【システム情報】</div>
+                    </div>
+                    <div class="row category-contents">
+                        <div class="col col-12">
+                            <div>
+                                <label>物件ID:</label>{{ property.id }}
+                            </div>
+                            <div>
+                                <label>OID:</label>{{ property.oid }}
+                            </div>
+                            <div>
+                                <label>ファイルOID:</label>{{ property.file_oid }}
+                            </div>
+                            <div>
+                                <label>登録日時:</label>{{ property.created_at }}
+                                <label>登録ユーザ:</label>{{ property.created_user }}
+                            </div>
+                            <div>
+                                <label>更新日時:</label>{{ property.updated_at }}
+                                <label>更新ユーザ:</label>{{ property.updated_user }}
+                            </div>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block page_bottom %}
+    <script src="{% static 'lib/lightbox2/js/lightbox-plus-jquery.min.js' %}"></script>
+    <script>
+        lightbox.option({
+            'wrapAround': true,
+            'disableScrolling': true,
+            'alwaysShowNavOnTouchDevices': true,
+        });
+    </script>
+    <link rel="stylesheet" href="{% static 'lib/leaflet/leaflet.css' %}" />
+    <script src="{% static 'lib/leaflet/leaflet.js' %}"></script>
+    <script type="text/javascript" src="{% static 'property/js/property.js' %}"></script>
+    <script type="text/javascript">
+        var app = createPropertyVue(
+            "{{ active_page }}",
+            {{ property_location.lat | default:0 }},
+            {{ property_location.lng | default:0 }}
+        );
+    </script>
+{% endblock %}

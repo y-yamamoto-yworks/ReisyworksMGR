@@ -1,0 +1,2 @@
+from .test_property import PropertyModelTest
+from .test_property_location import PropertyLocationModelTest

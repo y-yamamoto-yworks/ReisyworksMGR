@@ -1,0 +1,26 @@
+{% load static %}
+{% if property_locations %}
+<div class="pagination">
+    <div class="pagination-count">全 {{ property_locations.paginator.count | default_if_none:'0' }} 件</div>
+    {% if property_locations.paginator.num_pages > 1 %}
+        {% if property_locations.has_previous %}
+        <div class="pagination-previous">
+            <span class="pagination-item"><a href="{{ page_base_url }}?name={{ default_name|urlencode }}&pref={{ default_pref }}&city={{ default_city }}&area={{ default_area }}">&lt;&lt;</a></span>
+            <span class="pagination-item"><a href="{{ page_base_url }}{% if property_locations.previous_page_number > 1 %}{{ property_locations.previous_page_number }}{% endif %}?name={{ default_name|urlencode }}&pref={{ default_pref }}&city={{ default_city }}&area={{ default_area }}">&lt;</a></span>
+        </div>
+        {% endif %}
+        {% for index in property_locations.paginator.page_range %}
+        {% if index > 1 %}|{% endif %}
+        <span class="pagination-item">
+            {% if index != property_locations.number %}<a href="{{ page_base_url }}{% if index > 1 %}{{ index }}{% endif %}?name={{ default_name|urlencode }}&pref={{ default_pref }}&city={{ default_city }}&area={{ default_area }}">{% endif %}{{ index }}{% if index != property_locations.number %}</a>{% endif %}
+        </span>
+        {% endfor %}
+        {% if property_locations.has_next %}
+        <div class="pagination-next">
+            <span class="pagination-item"><a href="{{ page_base_url }}{{ property_locations.next_page_number }}?name={{ default_name|urlencode }}&pref={{ default_pref }}&city={{ default_city }}&area={{ default_area }}">&gt;</a></span>
+            <span class="pagination-item"><a href="{{ page_base_url }}{{ property_locations.paginator.num_pages }}?name={{ default_name|urlencode }}&pref={{ default_pref }}&city={{ default_city }}&area={{ default_area }}">&gt;&gt;</a></span>
+        </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endif %}

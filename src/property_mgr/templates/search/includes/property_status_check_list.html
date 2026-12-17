@@ -1,0 +1,49 @@
+<div id="data-list">
+{% if properties %}
+    <div class="row pb-5">
+        <div class="col col-6 col-lg-1 py-2 text-center small">物件名</div>
+        <div class="col col-6 col-lg-1 py-2 text-center small">価格</div>
+        <div class="col col-6 col-lg-2 py-2 text-center small">住所</div>
+        <div class="col col-6 col-lg-1 py-2 px-1 text-center small">物件種別</div>
+        <div class="col col-6 col-lg-4 py-2 text-center small">物件状況</div>
+        <div class="col col-6 col-lg-3 py-2 text-center small">業者広告</div>
+
+        {% for item in properties %}
+        <div class="col col-6 col-lg-1 py-2 small">
+            <a href="{% url 'property_property' item.oid %}" target="_blank" rel="noopener noreferrer">
+                {{ item.name|default:item.property_location.name|default:"(名称なし)" }}
+            </a>
+        </div>
+
+        <div class="col col-6 col-lg-1 py-2 small">
+            {{ item.price_text }}
+        </div>
+
+        <div class="col col-6 col-lg-2 py-2 small">
+            {{ item.property_location.address }}{% if item.room_no %} {{ item.room_no }}号室{% endif %}
+        </div>
+
+        <div class="col col-6 col-lg-1 py-2 px-1 text-center small">
+            {{ item.property_type.short_name | default_if_none:'-----' }}
+        </div>
+
+        <div class="col col-6 col-lg-4 py-2 small">
+            <div>{{ item.property_status.name | default_if_none:'-----' }}</div>
+            {% if item.status_note %}<div>{{ item.status_note | linebreaksbr }}</div>{% endif %}
+        </div>
+
+        <div class="col col-6 col-lg-3 py-2 small">
+            {% if item.allow_trader_ad %}
+                <div>広告可</div>
+                <div>(ポータル:{% if item.allow_trader_portal %}可{% else %}不可{% endif %} / 自社サイト:{% if item.allow_trader_hp %}可{% else %}不可{% endif %} / 紙面:{% if item.allow_trader_paper %}可{% else %}不可{% endif %} / 写真:{% if item.allow_trader_picture %}可{% else %}不可{% endif %})</div>
+            {% else %}
+                <div>広告不可</div>
+            {% endif %}
+            {% if item.trader_ad_comment %}<div>（{{ item.trader_ad_comment }}）</div>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p>該当する物件はありません。</p>
+{% endif %}
+</div>

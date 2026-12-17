@@ -1,0 +1,30 @@
+<div id="data-list">
+{% if property_locations %}
+    <div class="row pb-5">
+        <div class="col col-2 col-md-1 py-2 text-center">種別</div>
+        <div class="col col-4 col-md-4 py-2 text-center">物件所在地名</div>
+        <div class="col col-4 col-md-5 py-2 text-center">住所</div>
+        <div class="col col-2 col-md-2 py-2 text-center">操作</div>
+
+        {% for item in property_locations %}
+        <div class="col col-2 col-md-1 py-2 text-center">
+            <div class="small">{{ item.property_location_type.name | default_if_none:'-----' }}</div>
+        </div>
+        <div class="col col-4 col-md-4 py-2">
+            <div><a href="{% url 'property_property_location' item.oid %}" target="_blank" rel="noopener noreferrer">{{ item.name|default:item.building_name|default:"(名称なし)" }}</a></div>
+        </div>
+        <div class="col col-4 col-md-5 py-2">
+            <div class="small">{{ item.address }}</div>
+        </div>
+        <div class="col col-2 col-md-2 py-2">
+            <div class="d-flex justify-content-center gap-1 text-nowrap">
+                <a href="{% url 'property_edit_property_location' item.oid %}" target="_blank" class="btn btn-sm btn-outline-secondary">編集</a>
+                <a href="{% url 'property_delete_property_location' item.oid %}" class="btn btn-sm btn-outline-danger">削除</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p>該当する物件所在地はありません。</p>
+{% endif %}
+</div>

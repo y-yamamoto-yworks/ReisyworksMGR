@@ -1,0 +1,218 @@
+{% extends 'property_mgr/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block head_title %}物件条件検索{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{% static 'search/css/style.css' %}">
+{% endblock %}
+
+{% block page_top %}{% endblock %}
+{% block header %}{% endblock %}
+{% block h1_title %}【物件条件検索】{% endblock %}
+
+{% block contents %}
+    <div id="search-conditions-form">
+        <form action="{% url 'search_properties' %}" method="post" enctype="multipart/form-data" v-on:submit="submit($event)">
+            {% csrf_token %}
+            <div class="row gy-3">
+                <div class="col col-12">
+                    <table>
+                        <tbody>
+                            <tr>
+                                <td class="item-title" style="width: 140px;">物件種別</td>
+                                <td colspan="3" class="item">
+                                    <div class="d-flex flex-wrap gap-3 px-2 py-1">
+                                        <div class="form-check">{{ form.is_land }}<label class="form-check-label" for="{{ form.is_land.id_for_label }}">売土地</label></div>
+                                        <div class="form-check">{{ form.is_house }}<label class="form-check-label" for="{{ form.is_house.id_for_label }}">売家</label></div>
+                                        <div class="form-check">{{ form.is_condo }}<label class="form-check-label" for="{{ form.is_condo.id_for_label }}">分譲マンション</label></div>
+                                        <div class="form-check">{{ form.is_business }}<label class="form-check-label" for="{{ form.is_business.id_for_label }}">事業用</label></div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="item-title">物件状況</td>
+                                <td colspan="3" class="item">
+                                    <div class="d-flex flex-wrap gap-3 px-2 py-1">
+                                        {% for choice in form.property_statuses %}
+                                        <div class="form-check">{{ choice.tag }}<label class="form-check-label" for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label></div>
+                                        {% endfor %}
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="item-title">物件名</td>
+                                <td colspan="3" class="item">{{ form.name }}</td>
+                            </tr>
+                            <tr>
+                                <td class="item-title">エリア</td>
+                                <td colspan="3" class="item">
+                                    <div class="row py-1 align-items-center gx-2">
+                                        <div class="col col-auto">{{ form.pref }}</div>
+                                        <div class="col col-auto">{{ form.city }}</div>
+                                        <div class="col col-auto">{{ form.area }}</div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="item-title">町名</td>
+                                <td colspan="3" class="item">{{ form.town_name }}</td>
+                            </tr>
+                            <tr>
+                                <td class="item-title">最寄り駅</td>
+                                <td colspan="3" class="item">
+                                    <div class="row py-1 align-items-center gx-2">
+                                        <div class="col col-auto">{{ form.railway }}</div>
+                                        <div class="col col-auto">{{ form.station }}</div>
+                                        <div class="col col-auto">徒歩</div>
+                                        <div class="col col-auto" style="width: 90px;">{{ form.station_time }}</div>
+                                        <div class="col col-auto">分以内</div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="item-title">築年（西暦）</td>
+                                <td colspan="3" class="item">
+                                    <div class="row py-1 align-items-center gx-2">
+                                        <div class="col col-auto" style="width: 110px;">{{ form.lower_build_year }}</div>
+                                        <div class="col col-auto">年 〜</div>
+                                        <div class="col col-auto" style="width: 110px;">{{ form.upper_build_year }}</div>
+                                        <div class="col col-auto">年</div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="item-title">媒介種別</td>
+                                <td colspan="3" class="item">
+                                    <div class="d-flex flex-wrap gap-3 px-2 py-1">
+                                        {% for choice in form.brokerage_types %}
+                                        <div class="form-check">{{ choice.tag }}<label class="form-check-label" for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label></div>
+                                        {% endfor %}
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="item-title">物件公開種別</td>
+                                <td colspan="3" class="item">
+                                    <div class="d-flex flex-wrap gap-3 px-2 py-1">
+                                        {% for choice in form.property_publish_types %}
+                                        <div class="form-check">{{ choice.tag }}<label class="form-check-label" for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label></div>
+                                        {% endfor %}
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="item-title">価格</td>
+                                <td class="item">
+                                    <div class="row py-1 align-items-center gx-2">
+                                        <div class="col col-auto" style="width: 120px;">{{ form.lower_price }}</div>
+                                        <div class="col col-auto">万円 〜</div>
+                                        <div class="col col-auto" style="width: 120px;">{{ form.upper_price }}</div>
+                                        <div class="col col-auto">万円</div>
+                                    </div>
+                                </td>
+                                <td class="item-title" style="width: 140px;">オーナーチェンジ</td>
+                                <td class="item">
+                                    <div class="px-2 py-1">
+                                        <div class="form-check mb-0">
+                                            {{ form.is_owner_change }}
+                                            <label class="form-check-label" for="{{ form.is_owner_change.id_for_label }}">オーナーチェンジ</label>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="item-title">土地面積</td>
+                                <td class="item">
+                                    <div class="row py-1 align-items-center gx-2">
+                                        <div class="col col-auto" style="width: 120px;">{{ form.lower_land_area }}</div>
+                                        <div class="col col-auto">㎡ 〜</div>
+                                        <div class="col col-auto" style="width: 120px;">{{ form.upper_land_area }}</div>
+                                        <div class="col col-auto">㎡</div>
+                                    </div>
+                                </td>
+                                <td class="item-title">居住面積</td>
+                                <td class="item">
+                                    <div class="row py-1 align-items-center gx-2">
+                                        <div class="col col-auto" style="width: 120px;">{{ form.lower_living_area }}</div>
+                                        <div class="col col-auto">㎡ 〜</div>
+                                        <div class="col col-auto" style="width: 120px;">{{ form.upper_living_area }}</div>
+                                        <div class="col col-auto">㎡</div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="item-title">居室数</td>
+                                <td class="item">
+                                    <div class="row py-1 align-items-center gx-2">
+                                        <div class="col col-auto" style="width: 100px;">{{ form.lower_room_count }}</div>
+                                        <div class="col col-auto">〜</div>
+                                        <div class="col col-auto" style="width: 100px;">{{ form.upper_room_count }}</div>
+                                    </div>
+                                </td>
+                                <td class="item-title">駐車場</td>
+                                <td class="item">
+                                    <div class="px-2 py-1">
+                                        <div class="form-check mb-0">
+                                            {{ form.has_parking }}
+                                            <label class="form-check-label" for="{{ form.has_parking.id_for_label }}">駐車場有</label>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="item-title">売主名</td>
+                                <td class="item">{{ form.seller_name }}</td>
+                                <td class="item-title">登記名義人名</td>
+                                <td class="item">{{ form.registered_holder_name }}</td>
+                            </tr>
+                            <tr>
+                                <td class="item-title">不動産番号</td>
+                                <td class="item">{{ form.property_no }}</td>
+                                <td class="item-title">担当部署 / 担当</td>
+                                <td class="item">
+                                    <div class="row py-1 gx-2">
+                                        <div class="col col-6">{{ form.department }}</div>
+                                        <div class="col col-6">{{ form.staff }}</div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div id="search-button-area" class="col col-6">
+                    <input type="submit" value="検索" class="btn d-block mx-auto d-flex align-items-center btn-primary">
+                </div>
+                <div class="col col-6">
+                    <input type="button" value="クリア" v-on:click="clearConditions($event)" class="btn d-block mx-auto d-flex align-items-center btn-secondary">
+                </div>
+            </div>
+        </form>
+    </div>
+
+    {% if is_searched %}
+        {% include 'search/includes/search_property_pagination.html' %}
+        {% include 'search/includes/property_list.html' %}
+        {% include 'search/includes/search_property_pagination.html' %}
+    {% else %}
+        <div class="search-message">
+            <p>条件を選択して、検索を実行してください。</p>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block page_bottom %}
+    <script type="text/javascript" src="{% static 'search/js/search_property.js' %}"></script>
+    <script type="text/javascript">
+        var searchApp = createSearchPropertyVue(
+            "{{ api_key }}",
+            "{{ default_pref_id | default_if_none:'0' }}",
+            {{ default_active_status_ids | safe }},
+            {{ default_brokerage_type_ids | safe }},
+            {{ default_property_publish_type_ids | safe }},
+            {{ is_searched|yesno:"true,false" }}
+        );
+    </script>
+{% endblock %}

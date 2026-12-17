@@ -1,0 +1,75 @@
+{% extends 'property_mgr/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block head_title %}所在地画像削除 {{ data.picture_type.name }}{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="{% static 'property_mgr/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'property/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'property/css/style_ids.css' %}">
+{% endblock %}
+
+{% block page_top %}{% endblock %}
+{% block header %}{% endblock %}
+
+{% block h1_title %}【所在地画像削除】{{ data.picture_type.name }}{% endblock %}
+
+{% block contents %}
+<div id="delete-form">
+    {% if back_url %}
+        <form action="{% url 'property_delete_property_location_picture' property_location.oid data.id %}?back_url={{ escaped_back_url }}" method="post">
+    {% else %}
+        <form action="{% url 'property_delete_property_location_picture' property_location.oid data.id %}" method="post">
+    {% endif %}
+        {% csrf_token %}
+
+        {% if form.errors %}
+            <div class="alert alert-danger">
+            {% for field in form %}
+                {% for error in field.errors %}
+                    <p class="mb-0">*&nbsp;{{ field.label }} : {{ error }}</p>
+                {% endfor %}
+            {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="row py-2 justify-content-center">
+            <div class="col col-auto text-center">
+                <div class="mb-3">
+                    <img src="/viewer/public_media/property_locations/{{ property_location.file_oid }}/thumbnails/{{ data.file_name }}" alt="{{ data.picture_type.name }}" class="img-fluid border rounded">
+                </div>
+                <div class="my-3">
+                    <div class="form-check d-inline-block">
+                        {{ form.confirm }}
+                        <label class="form-check-label text-danger fw-bold" for="{{ form.confirm.id_for_label }}">
+                            {{ data.picture_type.name }} の削除を確認しました。
+                        </label>
+                    </div>
+                </div>
+
+                <div class="row py-3">
+                    <div class="col col-2"></div>
+                    <div class="col col-4 text-center">
+                        <input type="submit" value="削除" class="btn btn-danger d-block mx-auto">
+                    </div>
+                    <div class="col col-4 text-center">
+                        {% if back_url %}
+                            <a href="{{ back_url }}" class="btn btn-secondary">戻る</a>
+                        {% else %}
+                            <a href="{% url 'property_property_location' property_location.oid %}?page=pictures_page" class="btn btn-secondary">戻る</a>
+                        {% endif %}
+                    </div>
+                    <div class="col col-2"></div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block page_bottom %}
+    <script src="{% static 'property_mgr/js/prevent_double_submit.js' %}"></script>
+{% endblock %}

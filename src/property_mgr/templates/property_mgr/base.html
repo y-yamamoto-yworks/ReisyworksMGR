@@ -1,0 +1,117 @@
+{% load static %}
+{% load humanize %}
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="robots" content="none" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="format-detection" content="telephone=no">
+    <title>{% block head_title %}{% endblock %}</title>
+    <link rel="shortcut icon" href="{% static 'property_mgr/images/favicon.ico' %}">
+    <link rel="stylesheet" href="{% static 'lib/bootstrap5/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'property_mgr/css/style.css' %}">
+    <script type="text/javascript" src="{% static 'lib/bootstrap5/js/bootstrap.min.js' %}"></script>
+    <script type="text/javascript" src="{% static 'lib/popper/popper.min.js' %}"></script>
+    <script type="text/javascript" src="{% static 'lib/vue3/vue.global.prod.js' %}"></script>
+    <script type="text/javascript" src="{% static 'lib/axios/axios.min.js' %}"></script>
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <div id="page-top">
+        {% block page_top %}{% endblock %}
+    </div>
+    <div id="container">
+        <div id="navigation-bar">
+            <nav class="navbar fixed-top navbar-expand-md navbar-dark bg-dark">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu" aria-controls="navbarMenu" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarMenu">
+                    <ul class="navbar-nav mr-auto mt-2 mt-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/menu/">メニュー</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navMaster" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">物件データ管理</a>
+                        <div class="dropdown-menu" aria-labelledby="navMaster">
+                            <a class="dropdown-item" href="{% url 'search_property_locations_all' %}">物件登録</a>
+                            <hr class="dropdown-divider">
+                            <a class="dropdown-item" href="{% url 'search_map_index' %}">物件地図検索</a>
+                            <a class="dropdown-item" href="{% url 'search_properties' %}">物件条件検索</a>
+                            <a class="dropdown-item" href="{% url 'search_for_property_status_check' %}">物件確認検索</a>
+                            <a class="dropdown-item" href="{% url 'search_property_locations_hide_search_map' %}">地図非表示検索</a>
+                        </div>
+                    </li>
+                    {% if user.is_company_admin %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navMaster" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">システム管理</a>
+                        <div class="dropdown-menu" aria-labelledby="navMaster">
+                            <a class="dropdown-item" href="{% url 'company_index' %}" target="_blank" rel="noopener noreferrer">会社</a>
+                            <a class="dropdown-item" href="{% url 'company_department_list' %}">部署</a>
+                            <a class="dropdown-item" href="{% url 'company_staff_list' %}">スタッフ</a>
+                            <hr class="dropdown-divider">
+                            <a class="dropdown-item" href="{% url 'users_user_list' %}">システムユーザ</a>
+                        </div>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <form action="{% url 'logout' %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="nav-link" style="background: none; border: none;">ログアウト</button>
+                        </form>
+                    </li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+
+        <div id="header">
+            {% block header %}{% endblock %}
+        </div>
+
+        <div class="row">
+            <div class="col col-12 text-center">
+                <h1 class="h1_title">{% block h1_title %}{% endblock %}</h1>
+            </div>
+        </div>
+
+        {% if messages %}
+        <div id="messages">
+            <ul>
+            {% for message in messages %}
+                <li {% if message.tags %}class="{{ message.tags }}"{% endif %}>{{ message }}</li>
+            {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <div id="contents">
+            {% block contents %}{% endblock %}
+        </div>
+
+        <div id="footer">
+            {% block footer %}{% endblock %}
+        </div>
+    </div>
+    <footer class="no-printing">
+        <img src="{% static 'property_mgr/images/logo.png' %}" alt="logo">
+        <p>Reisyworks</p>
+    </footer>
+
+    {% if move_buttons %}
+        <div id="move-top">
+            <a href="#page-top"><img src="{% static '/property_mgr/images/arrow_top.png' %}" alt="move top"></a>
+        </div>
+        <div id="move-bottom">
+            <a href="#page-bottom"><img src="{% static '/property_mgr/images/arrow_bottom.png' %}" alt="move bottom"></a>
+        </div>
+    {% endif %}
+
+    <div id="page-bottom">
+        {% block page_bottom %}{% endblock %}
+    </div>
+</body>
+</html>

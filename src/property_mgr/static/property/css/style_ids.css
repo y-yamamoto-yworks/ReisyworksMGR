@@ -1,0 +1,291 @@
+/* 各項目 */
+#id_name,
+#id_building_name,
+#id_building_kana {
+    width: 95%;
+}
+
+#id_postal_code {
+    width: 140px;
+}
+
+#id_town_address {
+    width: 95%;
+}
+
+#id_house_no {
+    width: 200px;
+}
+
+#id_building_no {
+    width: 80px;
+}
+
+#id_town_name {
+    width: 250px;
+}
+
+#id_elementary_school_distance,
+#id_junior_high_school_distance {
+    width: 80px;
+}
+
+#id_station_time1,
+#id_station_time2,
+#id_station_time3 {
+    width: 80px;
+    text-align: right;
+}
+
+#id_bus_stop1,
+#id_bus_stop2,
+#id_bus_stop3 {
+    width: 200px;
+}
+
+#id_bus_stop_time1,
+#id_bus_stop_time2,
+#id_bus_stop_time3 {
+    width: 80px;
+    text-align: right;
+}
+
+#id_property_location_type {
+    width: 200px;
+}
+
+#id_road_width1,
+#id_road_width2,
+#id_road_width3,
+#id_road_width4 {
+    width: 90px;
+    text-align: right;
+    margin: 0 auto;
+}
+
+#id_road_frontage1,
+#id_road_frontage2,
+#id_road_frontage3,
+#id_road_frontage4 {
+    width: 90px;
+    text-align: right;
+    margin: 0 auto;
+}
+
+#id_other_transportation {
+    width: 95%;
+}
+
+#id_map {
+    margin-top: 10px;
+    width: 600px;
+    max-width: 100%;
+    height: 400px;
+}
+
+#id_facility {
+    width: 300px;
+}
+
+#id_facility_name {
+    width: 90%;
+}
+
+#id_picture_type {
+    width: 200px;
+}
+
+#id_image {
+    width: 90%;
+}
+
+#id_movie_type {
+    width: 200px;
+}
+
+#id_movie {
+    width: 90%;
+}
+
+#id_panorama_type {
+    width: 200px;
+}
+
+#id_panorama {
+    width: 90%;
+}
+
+#id_priority {
+    width: 100px;
+    text-align: right;
+}
+
+#id_price,
+#id_contribution,
+#id_commission_amount,
+#id_maintenance_fee,
+#id_reserve_fund,
+#id_sale_lower_price,
+#id_sale_upper_price,
+#id_sale_lower_most_price_range,
+#id_sale_upper_most_price_range {
+    width: 150px;
+    text-align: right;
+}
+#id_building_coverage_ratio,
+#id_floor_area_ratio {
+    width: 100px;
+    text-align: right;
+}
+
+#id_room_no {
+    width: 80px;
+    text-align: right;
+}
+
+#id_room_floor {
+    width: 80px;
+    text-align: right;
+}
+
+#id_land_area,
+#id_private_road_area,
+#id_setback_area,
+#id_total_floor_area,
+#id_first_floor_area,
+#id_second_floor_area,
+#id_third_floor_area,
+#id_other_floor_area,
+#id_room_area,
+#id_balcony_area {
+    width: 100px;
+    text-align: right;
+}
+
+#id_build_year {
+    width: 70pt;
+    text-align: right;
+}
+
+#id_build_month {
+    width: 50pt;
+    text-align: right;
+}
+
+#id_building_floors,
+#id_building_undergrounds,
+#id_building_rooms,
+#id_sale_building_rooms,
+#id_sale_most_price_range_rooms {
+    width: 70pt;
+    text-align: right;
+}
+
+#id_western_style_room1,
+#id_western_style_room2,
+#id_western_style_room3,
+#id_western_style_room4,
+#id_western_style_room5,
+#id_western_style_room6,
+#id_western_style_room7,
+#id_western_style_room8,
+#id_western_style_room9,
+#id_western_style_room10,
+#id_japanese_style_room1,
+#id_japanese_style_room2,
+#id_japanese_style_room3,
+#id_japanese_style_room4,
+#id_japanese_style_room5,
+#id_japanese_style_room6,
+#id_japanese_style_room7,
+#id_japanese_style_room8,
+#id_japanese_style_room9,
+#id_japanese_style_room10,
+#id_kitchen1, #id_kitchen2, #id_kitchen3,
+#id_store_room1, #id_store_room2, #id_store_room3,
+#id_loft1, #id_loft2,
+#id_sun_room1, #id_sun_room2 {
+    width: 100px;
+    text-align: right;
+}
+
+#id_equipment_category {
+    width: 200px;
+}
+
+#id_equipments {
+    width: 300px;
+    height: 300px;
+}
+
+#id_special_note,
+#id_conditional_land_note,
+#id_business_use_yield_note,
+#id_property_location_note,
+#id_status_note,
+#id_seller_note,
+#id_property_note,
+#id_ad_note,
+#id_web_appeal,
+#id_web_note {
+    height: 100px;
+}
+
+#id_around_comment,
+#id_brokerage_comment,
+#id_property_condition_comment,
+#id_handover_comment,
+#id_price_comment,
+#id_contribution_comment,
+#id_registered_comment,
+#id_trader_ad_comment,
+#id_land_area_comment,
+#id_private_road_comment,
+#id_setback_comment,
+#id_land_category_comment,
+#id_zoning_comment,
+#id_building_coverage_ratio_comment,
+#id_floor_area_ratio_comment,
+#id_land_right_comment,
+#id_land_condition_comment,
+#id_structure_comment,
+#id_layout_comment,
+#id_house_parking_comment,
+#id_condo_parking_comment,
+#id_condo_bike_parking_comment,
+#id_maintenance_fee_comment,
+#id_reserve_fund_comment,
+#id_land_share_right_comment,
+#id_condo_management_comment,
+#id_business_use_comment {
+    width: 100%;
+}
+
+#id_department,
+#id_staff {
+    width: 100%;
+    max-width: 280px;
+}
+
+#id_property_type,
+#id_property_status,
+#id_brokerage_type,
+#id_property_publish_type,
+#id_property_condition,
+#id_handover_type {
+    width: 100%;
+    max-width: 280px;
+}
+
+#id_open_trader {
+    width: 100%;
+    max-width: 500px;
+}
+
+
+@media screen and (max-width: 768px) {
+    #id_map {
+        width: 100%;
+        height: 350px;
+    }
+}

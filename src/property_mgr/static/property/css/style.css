@@ -1,0 +1,168 @@
+#data-list-header {
+    padding: 10px 20px 0 20px;
+}
+
+#data-list {
+    padding: 0 20px 10px 20px;
+}
+
+#data-list .row {
+    border: 0px;
+}
+
+#data-list .col {
+    border: solid 1px black;
+}
+
+#data-detail {
+    padding-top: 5px;
+}
+
+#data-detail .tab {
+    margin: 10px 0;
+}
+
+#data-detail li {
+    list-style: none;
+}
+
+#data-detail label {
+    padding: 15px 5px 0 5px;
+    font-weight: bold;
+    color: #888888;
+}
+
+#data-detail .tab ul {
+    margin: 0;
+    padding: 0;
+}
+
+#data-detail .tabs {
+    overflow: hidden;
+}
+
+#data-detail .tabs li {
+    float: left;
+    padding: 10px 20px;
+    border: 1px solid dimgray;
+    cursor: pointer;
+    transition: .3s;
+}
+
+#data-detail .li:not(:first-child) {
+    border-left: none;
+}
+
+#data-detail .tabs li:hover {
+    cursor: pointer;
+}
+
+#data-detail .tabs li.active {
+    background-color: dimgray;
+    border-color: dimgray;
+    color: white;
+}
+
+#data-detail .tab-pages {
+    overflow: hidden;
+}
+
+#data-detail .tab-pages li {
+    padding: 20px;
+    border: 1px solid dimgray;
+}
+
+#data-detail .category-title {
+    border-bottom: 2px solid lightgray;
+    font-size: large;
+    font-weight: bold;
+    color: #666666;
+}
+
+#data-detail .category-title .btn {
+    margin-bottom: 5px;
+}
+
+#data-detail .category-contents {
+    margin: 5px 0 30px 0;
+}
+
+#data-detail .image-items {
+    padding: 5px;
+}
+
+#data-detail .image-item {
+    padding: 5px;
+}
+
+#data-detail .sub-list-row {
+    margin: 0 10px;
+    border-bottom: 1px solid lightgray;
+}
+
+#data-detail .nowrap {
+    margin-right: 15px;
+    white-space: nowrap;
+}
+
+#data-form .label-links ul {
+    list-style: none;
+}
+
+#data-form .label-links li {
+    display: inline-block;
+    margin: 5px;
+}
+
+#data-form .category-title {
+    border-bottom: 2px solid lightgray;
+    font-size: large;
+    font-weight: bold;
+    color: #666666;
+}
+
+#data-form .category-contents {
+    margin: 5px 0 30px 0;
+}
+
+#data-form .row-label {
+    margin: 10px 0 0 0;
+}
+
+#data-form .anchor-link {
+    position: relative;
+    top: -100px;
+}
+
+#data-form .annotation {
+    color: #888888;
+    font-size: small;
+}
+
+div.copy-room-targets label {
+    margin: 0 5px 0 20px
+}
+
+/* モーダル */
+.app-modal-dialog {
+    border: none;
+    border-radius: 8px;
+    padding: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.app-modal-dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.app-modal-header h2 {
+    font-size: larger;
+}
+
+.app-modal-select-hint {
+    padding: 5px 0;
+}
+.app-modal-select {
+    padding: 5px 0;
+    width: 100%;
+}

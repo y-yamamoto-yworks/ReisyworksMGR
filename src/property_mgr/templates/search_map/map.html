@@ -1,0 +1,214 @@
+{% extends 'property_mgr/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block head_title %}物件地図検索{% endblock %}
+{% block head %}
+    <meta name="referrer" content="no-referrer-when-downgrade">
+    <link rel="stylesheet" href="{% static 'search_map/css/style.css' %}">
+{% endblock %}
+
+{% block page_top %}{% endblock %}
+{% block header %}{% endblock %}
+{% block h1_title %}【物件地図検索】{% endblock %}
+
+{% block contents %}
+    <div id="search-conditions">
+        <div v-if="conditionAreaIsHidden">
+            <button type="button" class="btn btn-sm btn-outline-info" v-on:click="showConditions($event)">検索条件を表示する</button>
+        </div>
+        <div v-else>
+            <button type="button" class="btn btn-sm btn-outline-info" v-on:click="hideConditions($event)">検索条件を非表示にする</button>
+            <form action="" method="post" v-on:submit.prevent="submitConditions($event)">
+                {% csrf_token %}
+                <table>
+                    <tbody>
+                        <tr>
+                            <th>所在地種別</th>
+                            <td colspan="3">
+                                <div class="d-flex flex-wrap gap-3">
+                                    {% for item in property_location_types %}
+                                    <span class="nowrap">
+                                        <input type="checkbox" id="id_loc_tp_{{ item.id }}" value="{{ item.id }}" v-model="locationTypes" class="form-check-input me-1">
+                                        <label for="id_loc_tp_{{ item.id }}">{{ item.name }}</label>
+                                    </span>
+                                    {% endfor %}
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>物件状況</th>
+                            <td colspan="3">
+                                <div class="d-flex flex-wrap gap-3">
+                                    {% for item in property_statuses %}
+                                    <span class="nowrap">
+                                        <input type="checkbox" id="id_status_{{ item.id }}" value="{{ item.id }}" v-model="statuses" class="form-check-input me-1">
+                                        <label for="id_status_{{ item.id }}">{{ item.name }}</label>
+                                    </span>
+                                    {% endfor %}
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>媒介種別</th>
+                            <td colspan="3">
+                                <div class="d-flex flex-wrap gap-3">
+                                    {% for item in brokerage_types %}
+                                    <span class="nowrap">
+                                        <input type="checkbox" id="id_brk_tp_{{ item.id }}" value="{{ item.id }}" v-model="brokerageTypes" class="form-check-input me-1">
+                                        <label for="id_brk_tp_{{ item.id }}">{{ item.name }}</label>
+                                    </span>
+                                    {% endfor %}
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>公開種別</th>
+                            <td colspan="3">
+                                <div class="d-flex flex-wrap gap-3">
+                                    {% for item in property_publish_types %}
+                                    <span class="nowrap">
+                                        <input type="checkbox" id="id_pub_{{ item.id }}" value="{{ item.id }}" v-model="publishTypes" class="form-check-input me-1">
+                                        <label for="id_pub_{{ item.id }}">{{ item.name }}</label>
+                                    </span>
+                                    {% endfor %}
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>価格</th>
+                            <td>
+                                <div class="d-flex align-items-center gap-1">
+                                    <input type="number" v-model="lowerPrice" class="form-control form-control-sm cond-num" min="0">
+                                    <span>万円 〜</span>
+                                    <input type="number" v-model="upperPrice" class="form-control form-control-sm cond-num" min="0">
+                                    <span>万円</span>
+                                </div>
+                            </td>
+                            <th>築年（西暦）</th>
+                            <td>
+                                <div class="d-flex align-items-center gap-1">
+                                    <input type="number" v-model="lowerBuildYear" class="form-control form-control-sm cond-num" min="0">
+                                    <span>年 〜</span>
+                                    <input type="number" v-model="upperBuildYear" class="form-control form-control-sm cond-num" min="0">
+                                    <span>年</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>土地面積</th>
+                            <td>
+                                <div class="d-flex align-items-center gap-1">
+                                    <input type="number" step="0.01" v-model="lowerLandArea" class="form-control form-control-sm cond-num" min="0">
+                                    <span>㎡ 〜</span>
+                                    <input type="number" step="0.01" v-model="upperLandArea" class="form-control form-control-sm cond-num" min="0">
+                                    <span>㎡</span>
+                                </div>
+                            </td>
+                            <th>居住面積</th>
+                            <td>
+                                <div class="d-flex align-items-center gap-1">
+                                    <input type="number" step="0.01" v-model="lowerLivingArea" class="form-control form-control-sm cond-num" min="0">
+                                    <span>㎡ 〜</span>
+                                    <input type="number" step="0.01" v-model="upperLivingArea" class="form-control form-control-sm cond-num" min="0">
+                                    <span>㎡</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>居室数</th>
+                            <td>
+                                <div class="d-flex align-items-center gap-1">
+                                    <input type="number" v-model="lowerRoomCount" class="form-control form-control-sm cond-num" min="0">
+                                    <span>室 〜</span>
+                                    <input type="number" v-model="upperRoomCount" class="form-control form-control-sm cond-num" min="0">
+                                    <span>室</span>
+                                </div>
+                            </td>
+                            <th>その他</th>
+                            <td>
+                                <div class="d-flex flex-wrap gap-3">
+                                    <span class="nowrap">
+                                        <input type="checkbox" id="id_own_chg" v-model="isOwnerChange" class="form-check-input me-1">
+                                        <label for="id_own_chg">オーナーチェンジ</label>
+                                    </span>
+                                    <span class="nowrap">
+                                        <input type="checkbox" id="id_prk" v-model="hasParking" class="form-check-input me-1">
+                                        <label for="id_prk">駐車場有</label>
+                                    </span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="btn-box mt-2">
+                    <div class="row justify-content-center">
+                        <div class="col col-auto">
+                            <button type="submit" class="btn btn-primary">この条件で検索する</button>
+                        </div>
+                        <div class="col col-auto">
+                            <button type="button" class="btn btn-outline-secondary" v-on:click="clearConditions($event)">条件をクリアする</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if lat > 0 and lng > 0 %}
+    <div id="search-map">
+        <div id="id_map"></div>
+        <div v-if="message" class="message">[[ message ]]</div>
+    </div>
+    <div id="search-list">
+        <div class="row">
+            <div v-for="loc in locations" :key="loc.oid" class="col col-12 col-sm-6 col-lg-4 col-xl-3 gy-2">
+                <div class="list-box">
+                    <div class="location-name">
+                        <a v-bind:href="loc.linkUrl" target="_blank" rel="noopener noreferrer">[[ loc.name || '(名称なし)' ]]</a>
+                    </div>
+                    <div class="location-address">[[ loc.address ]]</div>
+                    <div class="location-image">
+                        <a v-bind:href="loc.linkUrl" target="_blank" rel="noopener noreferrer">
+                            <img v-if="loc.imageUrl" v-bind:src="loc.imageUrl" class="img-fluid" alt="写真">
+                            <div v-else class="no-image"><span>No Image</span></div>
+                        </a>
+                    </div>
+                    <div class="location-item">【種別】[[ loc.propertyTypeName ]]</div>
+                    <div class="location-item" v-if="loc.propertyStatusesText">【物件状況】[[ loc.propertyStatusesText ]]</div>
+                    <div class="location-item" v-if="loc.brokerageTypesText">【媒介種別】[[ loc.brokerageTypesText ]]</div>
+                    <div class="location-item" v-if="loc.propertyPublishTypesText">【公開種別】[[ loc.propertyPublishTypesText ]]</div>                    <div class="location-item" v-if="loc.priceText">【価格】[[ loc.priceText ]]</div>
+                    <div class="location-item" v-if="loc.propertyLocationTypeId !== 10 && loc.layoutTypesText">【間取り】[[ loc.layoutTypesText ]]</div>
+                    <div class="location-item" v-if="loc.propertyLocationTypeId !== 10 && loc.buildYearMonthText">【築年月】[[ loc.buildYearMonthText ]]</div>
+                    <div class="location-item" v-if="loc.landAreaText">【[[ loc.propertyLocationTypeId === 30 ? '敷地面積' : '土地面積' ]]】[[ loc.landAreaText ]]</div>
+                    <div class="location-item" v-if="loc.propertyLocationTypeId !== 10 && loc.livingAreaText">【[[ loc.propertyLocationTypeId === 30 ? '専有面積' : '延床面積' ]]】[[ loc.livingAreaText ]]</div>
+                    <div class="location-item">
+                        <span v-if="loc.isOwnerChange" class="badge bg-info text-dark me-1">オーナーチェンジ</span>
+                        <span v-if="loc.hasParking" class="badge bg-secondary">駐車場有</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block page_bottom %}
+    <link rel="stylesheet" href="{% static 'lib/leaflet/leaflet.css' %}" />
+    <script src="{% static 'lib/leaflet/leaflet.js' %}"></script>
+    <script type="text/javascript" src="{% static 'search_map/js/search_map.js' %}"></script>
+    <script type="text/javascript">
+        var app = createSearchMapVue(
+            "{{ api_key }}",
+            17,
+            {{ lat }},
+            {{ lng }},
+            {{ default_location_type_ids_json|safe }},
+            {{ default_active_status_ids_json|safe }},
+            {{ default_brokerage_type_ids_json|safe }},
+            {{ default_property_publish_type_ids_json|safe }},
+        );
+    </script>
+{% endblock %}

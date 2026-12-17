@@ -1,0 +1,2 @@
+from .test_search_map_index_view import SearchMapIndexViewTest
+from .test_search_map_view import SearchMapViewTest

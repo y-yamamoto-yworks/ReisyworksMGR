@@ -1,0 +1,62 @@
+{% extends 'property_mgr/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block head_title %}物件所在地一覧 全物件所在地{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{% static 'search/css/style.css' %}">
+{% endblock %}
+
+{% block page_top %}{% endblock %}
+
+{% block header %}{% endblock %}
+
+{% block h1_title %}【物件所在地一覧】全物件所在地{% endblock %}
+
+{% block contents %}
+    <div id="search-conditions-form">
+        <form action="" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="row gy-3">
+                <div class="col col-2 col-form-label"><label class="float-right">物件所在地名称</label></div>
+                <div class="col col-8">{{ form.name }}</div>
+                <div class="col col-2"></div>
+
+                <div class="col col-2"></div>
+                <div class="col col-4">
+                    <input type="submit" value="検索" class="btn d-block mx-auto d-flex align-items-center btn-primary">
+                </div>
+                <div class="col col-4">
+                    <input type="button" value="クリア" v-on:click="clearConditions($event)" class="btn d-block mx-auto d-flex align-items-center btn-secondary">
+                </div>
+                <div class="col col-2"></div>
+            </div>
+        </form>
+    </div>
+
+    {% include 'search/includes/all_property_location_pagination.html' %}
+
+    <div id="data-list-header">
+        <div class="row py-2">
+            <div id="link-add-item" class="col col-6 text-start d-flex align-items-center">
+                <a href="{% url 'property_create_property_location' %}?back_url={% url 'search_property_locations_all' %}" class="btn btn-sm btn-info">物件所在地追加</a>
+            </div>
+            <div class="col col-6"></div>
+        </div>
+    </div>
+
+    {% include 'search/includes/property_location_list.html' %}
+    {% include 'search/includes/all_property_location_pagination.html' %}
+
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block page_bottom %}
+    <script type="text/javascript" src="{% static 'search/js/search_name.js' %}"></script>
+    <script type="text/javascript">
+        var searchApp = createSearchNameVue(
+            "{{ default_name | default_if_none:'' }}"
+        );
+    </script>
+{% endblock %}

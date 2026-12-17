@@ -1,0 +1,73 @@
+<div id="data-list">
+{% if properties %}
+    <div class="row pb-5">
+        <div class="col col-6 col-lg-2 py-2 text-center small">物件名/住所</div>
+        <div class="col col-6 col-lg-1 py-2 text-center small">種別/媒介/状況/公開</div>
+        <div class="col col-6 col-lg-3 py-2 text-center small">交通情報</div>
+        <div class="col col-6 col-lg-2 py-2 text-center small">価格/面積/築年</div>
+        <div class="col col-6 col-lg-1 py-2 text-center small">売主/登記</div>
+        <div class="col col-6 col-lg-2 py-2 text-center small">その他</div>
+        <div class="col col-6 col-lg-1 py-2 text-center small">担当</div>
+
+        {% for item in properties %}
+        <div class="col col-6 col-lg-2 py-2">
+            <div>
+                <a href="{% url 'property_property' item.oid %}" target="_blank" rel="noopener noreferrer">
+                    {{ item.name|default:item.property_location.name|default:"(名称なし)" }}
+                </a>
+            </div>
+            <div class="small">
+                {{ item.property_location.address }}{% if item.room_no %} {{ item.room_no }}号室{% endif %}
+            </div>
+        </div>
+
+        <div class="col col-6 col-lg-1 py-2 small">
+            <div>{{ item.property_type.short_name | default_if_none:'-----' }}</div>
+            <div>{{ item.brokerage_type.short_name | default_if_none:'-----' }}</div>
+            <div>状況: {{ item.property_status.name | default_if_none:'-----' }}</div>
+            <div>{{ item.property_publish_type.name | default_if_none:'-----' }}</div>
+        </div>
+
+        <div class="col col-6 col-lg-3 py-2 small">
+            {% if item.property_location.nearest_station1 %}<div>・{{ item.property_location.nearest_station1 }}</div>{% endif %}
+            {% if item.property_location.nearest_station2 %}<div>・{{ item.property_location.nearest_station2 }}</div>{% endif %}
+            {% if item.property_location.nearest_station3 %}<div>・{{ item.property_location.nearest_station3 }}</div>{% endif %}
+            {% if item.property_location.other_transportation %}<div>{{ item.property_location.other_transportation }}</div>{% endif %}
+        </div>
+
+        <div class="col col-6 col-lg-2 py-2 small">
+            <div>価格: {{ item.price_text }}</div>
+            <div>土地: {% if item.land_area > 0 %}{{ item.land_area_text }}㎡{% else %}---{% endif %}</div>
+            <div>
+                居住:
+                {% if item.room_area > 0 %}{{ item.room_area_text }}㎡
+                {% elif item.total_floor_area > 0 %}{{ item.total_floor_area_text }}㎡
+                {% else %}---{% endif %}
+            </div>
+            {% if item.build_year_month_text %}<div>{{ item.build_year_month_text }}築</div>{% endif %}
+            {% if item.structure_id %}<div>{{ item.structure.name }}</div>{% endif %}
+            {% if item.house_parking or item.condo_parking.is_attached %}<div>駐車場有</div>{% endif %}
+        </div>
+
+        <div class="col col-6 col-lg-1 py-2 small">
+            <div>{{ item.seller_name | default_if_none:'---' }}</div>
+            <div>{{ item.registered_holder_name | default_if_none:'---' }}</div>
+        </div>
+
+        <div class="col col-6 col-lg-2 py-2 small">
+            {% if item.layout_type_id %}<div>{{ item.layout_type.name }}</div>{% endif %}
+            {% if item.layout_detail_text %}<div>{{ item.layout_detail_text }}</div>{% endif %}
+            {% if item.property_no %}<div class="text-break">不動産番号: {{ item.property_no }}</div>{% endif %}
+            {% if item.is_owner_change %}<div>オーナーチェンジ</div>{% endif %}
+        </div>
+
+        <div class="col col-6 col-lg-1 py-2 small">
+            <div>{% if item.department_id %}{{ item.department.department_name }}{% else %}---{% endif %}</div>
+            <div>{% if item.staff_id %}{{ item.staff.full_name }}{% else %}---{% endif %}</div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p>該当する物件はありません。</p>
+{% endif %}
+</div>

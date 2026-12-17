@@ -1,0 +1,85 @@
+{% extends 'property_mgr/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block head_title %}物件確認検索{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{% static 'search/css/style.css' %}">
+{% endblock %}
+
+{% block page_top %}{% endblock %}
+{% block header %}{% endblock %}
+{% block h1_title %}【物件確認検索】{% endblock %}
+
+{% block contents %}
+    <div id="search-conditions-form">
+        <form action="{% url 'search_for_property_status_check' %}" method="post" enctype="multipart/form-data" v-on:submit="submit($event)">
+            {% csrf_token %}
+            <div class="row gy-3">
+                <div class="col col-12">
+                    <table>
+                        <tbody>
+                            <tr>
+                                <td class="item-title" style="width: 140px;">物件種別</td>
+                                <td class="item">
+                                    <div class="d-flex flex-wrap gap-3 px-2 py-1">
+                                        <div class="form-check">{{ form.is_land }}<label class="form-check-label" for="{{ form.is_land.id_for_label }}">売土地</label></div>
+                                        <div class="form-check">{{ form.is_house }}<label class="form-check-label" for="{{ form.is_house.id_for_label }}">売家</label></div>
+                                        <div class="form-check">{{ form.is_condo }}<label class="form-check-label" for="{{ form.is_condo.id_for_label }}">分譲マンション</label></div>
+                                        <div class="form-check">{{ form.is_business }}<label class="form-check-label" for="{{ form.is_business.id_for_label }}">事業用</label></div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="item-title">都道府県 / 市区町村</td>
+                                <td class="item">
+                                    <div class="row py-1 align-items-center gx-2">
+                                        <div class="col col-auto">{{ form.pref }}</div>
+                                        <div class="col col-auto">{{ form.city }}</div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="item-title">町名</td>
+                                <td class="item">{{ form.town_name }}</td>
+                            </tr>
+                            <tr>
+                                <td class="item-title">建物名称</td>
+                                <td class="item">{{ form.building_name }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div id="search-button-area" class="col col-6">
+                    <input type="submit" value="検索" class="btn d-block mx-auto d-flex align-items-center btn-primary">
+                </div>
+                <div class="col col-6">
+                    <input type="button" value="クリア" v-on:click="clearConditions($event)" class="btn d-block mx-auto d-flex align-items-center btn-secondary">
+                </div>
+            </div>
+        </form>
+    </div>
+
+    {% if is_searched %}
+        {% include 'search/includes/search_property_pagination.html' %}
+        {% include 'search/includes/property_status_check_list.html' %}
+        {% include 'search/includes/search_property_pagination.html' %}
+    {% else %}
+        <div class="search-message">
+            <p>条件を選択して、検索を実行してください。</p>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block page_bottom %}
+    <script type="text/javascript" src="{% static 'search/js/search_for_property_status_check.js' %}"></script>
+    <script type="text/javascript">
+        var searchApp = createSearchForPropertyStatusCheckVue(
+            "{{ api_key }}",
+            "{{ default_pref_id | default_if_none:'0' }}",
+            {{ is_searched|yesno:"true,false" }}
+        );
+    </script>
+{% endblock %}

@@ -1,0 +1,155 @@
+{% extends 'property_mgr/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block head_title %}物件追加{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{% static 'property/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'property/css/style_ids.css' %}">
+{% endblock %}
+
+{% block page_top %}{% endblock %}
+{% block header %}{% endblock %}
+
+{% block h1_title %}【物件新規作成】 {{ property_location.name }}{% endblock %}
+
+{% block contents %}
+    <div id="create-form">
+    {% if back_url %}
+        <form action="{% url 'property_create_property' property_location.oid %}?back_url={{ escaped_back_url }}" method="post">
+    {% else %}
+        <form action="{% url 'property_create_property' property_location.oid %}" method="post">
+    {% endif %}
+        {% csrf_token %}
+
+            {% if form.errors %}
+                <div class="alert alert-danger">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <p class="mb-0">*&nbsp;{{ field.label }}: {{ error }}</p>
+                    {% endfor %}
+                {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="row py-2 justify-content-center">
+                <div class="col col-12 col-xl-10">
+                    <div class="row py-2 align-items-center">
+                        <div class="col col-2 col-md-2 col-lg-1 col-form-label text-end">
+                            <label><span class="text-danger">*</span>&nbsp;取引名</label>
+                        </div>
+                        <div class="col col-10 col-md-10 col-lg-11">
+                            {{ form.name }}
+                        </div>
+                    </div>
+
+                    <div class="row py-2 align-items-center">
+                        <div class="col col-2 col-md-2 col-lg-1 col-form-label text-end">
+                            <label><span class="text-danger">*</span>&nbsp;物件種別</label>
+                        </div>
+                        <div class="col col-4 col-md-4 col-lg-3">
+                            {{ form.property_type }}
+                        </div>
+                        <div class="col col-2 col-md-2 col-lg-1 col-form-label text-end">
+                            <label><span class="text-danger">*</span>&nbsp;状況</label>
+                        </div>
+                        <div class="col col-4 col-md-3 col-lg-3">
+                            {{ form.property_status }}
+                        </div>
+                        <div class="col col-auto"></div>
+                    </div>
+
+                    <div class="row py-2 align-items-center">
+                        <div class="col col-2 col-md-2 col-lg-1 col-form-label text-end">
+                            <label><span class="text-danger">*</span>&nbsp;価格</label>
+                        </div>
+                        <div class="col col-4 col-md-3 col-lg-2 d-flex align-items-center">
+                            {{ form.price }}<span class="ms-2">円</span>
+                        </div>
+                        <div class="col col-2 col-md-3 col-lg-2 col-form-label text-end">
+                            <label>価格コメント</label>
+                        </div>
+                        <div class="col col-4 col-md-4 col-lg-7">
+                            {{ form.price_comment }}
+                        </div>
+                    </div>
+
+                    <div class="row py-2 align-items-center">
+                        <div class="col col-2 col-md-2 col-lg-1 col-form-label text-end">
+                            <label>媒介種別</label>
+                        </div>
+                        <div class="col col-4 col-md-3 col-lg-3">
+                            {{ form.brokerage_type }}
+                        </div>
+                        <div class="col col-2 col-md-3 col-lg-2 col-form-label text-end">
+                            <label>他社媒介業者</label>
+                        </div>
+                        <div class="col col-4 col-md-4 col-lg-6">
+                            {{ form.open_trader }}
+                        </div>
+                        <div class="col col-auto"></div>
+                    </div>
+
+                    <div class="row py-2 align-items-center">
+                        <div class="col col-2 col-md-2 col-lg-1 col-form-label text-end">
+                            <label>担当部署</label>
+                        </div>
+                        <div class="col col-4 col-md-4 col-lg-3">
+                            {{ form.department }}
+                        </div>
+                        <div class="col col-2 col-md-2 col-lg-1 col-form-label text-end">
+                            <label>担当者</label>
+                        </div>
+                        <div class="col col-4 col-md-4 col-lg-3">
+                            {{ form.staff }}
+                        </div>
+                        <div class="col col-auto"></div>
+                    </div>
+
+                    <div class="row py-2 align-items-center">
+                        <div class="col col-2 col-md-2 col-lg-1 col-form-label text-end">
+                            <label>公開種別</label>
+                        </div>
+                        <div class="col col-4 col-md-4 col-lg-3">
+                            {{ form.property_publish_type }}
+                        </div>
+                        <div class="col col-2 col-md-2 col-lg-1 col-form-label text-end">
+                            <label>引渡し</label>
+                        </div>
+                        <div class="col col-4 col-md-4 col-lg-3">
+                            {{ form.handover_type }}
+                        </div>
+                        <div class="col col-auto"></div>
+                    </div>
+
+                    <div class="row py-4">
+                        <div class="col col-2"></div>
+                        <div class="col col-4">
+                            <input type="submit" value="追加" class="btn d-block mx-auto d-flex align-items-center btn-primary">
+                        </div>
+                        <div class="col col-4">
+                        {% if back_url %}
+                            <a href="{{ back_url }}" class="btn btn-secondary">戻る</a>
+                        {% else %}
+                            <input type="button" value="戻る" onclick="history.back();" class="btn d-block mx-auto d-flex align-items-center btn-secondary">
+                        {% endif %}
+                        </div>
+                        <div class="col col-2"></div>
+                    </div>
+
+                </div>
+            </div>
+        </form>
+    </div>
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block page_bottom %}
+    <script type="text/javascript" src="{% static 'property/js/create_property.js' %}"></script>
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function() {
+            var app = createCreatePropertyVue();
+        });
+    </script>
+{% endblock %}

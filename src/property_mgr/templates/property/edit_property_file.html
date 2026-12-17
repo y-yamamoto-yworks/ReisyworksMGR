@@ -1,0 +1,107 @@
+{% extends 'property_mgr/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block head_title %}物件ファイル編集 {{ data.file_title }} {{ property.name|default:'（名称未設定）' }}{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="{% static 'property_mgr/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'property/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'property/css/style_ids.css' %}">
+{% endblock %}
+
+{% block page_top %}{% endblock %}
+{% block header %}{% endblock %}
+
+{% block h1_title %}【物件ファイル編集】{{ property.name|default:'（名称未設定）' }}{% endblock %}
+
+{% block contents %}
+<div id="data-form">
+    {% if back_url %}
+        <form action="{% url 'property_edit_property_file' property.oid data.id %}?back_url={{ escaped_back_url }}" method="post">
+    {% else %}
+        <form action="{% url 'property_edit_property_file' property.oid data.id %}" method="post">
+    {% endif %}
+        {% csrf_token %}
+
+        {% if form.errors %}
+            <div class="alert alert-danger">
+            {% for field in form %}
+                {% for error in field.errors %}
+                    <p class="mb-0">*&nbsp;{{ field.label }} : {{ error }}</p>
+                {% endfor %}
+            {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="row py-2 justify-content-center">
+            <div class="col col-12 col-md-8 col-lg-6">
+                <div class="row py-2 align-items-center">
+                    <div class="col col-3 text-end"><label class="fw-bold">ファイル名:</label></div>
+                    <div class="col col-9">
+                        <a href="/viewer/public_media/property_locations/{{ property.property_location.file_oid }}/files/{{ data.file_name }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                            {{ data.file_name }}
+                        </a>
+                    </div>
+                </div>
+
+                <div class="row py-2 align-items-center">
+                    <div class="col col-3 col-form-label text-end"><label class="fw-bold">タイトル:</label></div>
+                    <div class="col col-9">{{ form.file_title }}</div>
+                </div>
+
+                <div class="row py-2 align-items-center">
+                    <div class="col col-3 col-form-label text-end"><label class="fw-bold">種別:</label></div>
+                    <div class="col col-9">{{ form.file_type }}</div>
+                </div>
+
+                <div class="row py-2 align-items-center">
+                    <div class="col col-3 col-form-label text-end"><label class="fw-bold">優先順:</label></div>
+                    <div class="col col-9">{{ form.priority }}</div>
+                </div>
+
+                <div class="row py-2 align-items-center">
+                    <div class="col col-3 col-form-label text-end"><label class="fw-bold">コメント:</label></div>
+                    <div class="col col-9">{{ form.comment }}</div>
+                </div>
+
+                <div class="row py-2 align-items-center">
+                    <div class="col col-3 col-form-label text-end"><label class="fw-bold">備考:</label></div>
+                    <div class="col col-9">{{ form.note }}</div>
+                </div>
+
+                <div class="row py-2 align-items-center">
+                    <div class="col col-3 col-form-label text-end"><label class="fw-bold">公開設定:</label></div>
+                    <div class="col col-9">
+                        <div class="form-check pt-1">
+                            {{ form.is_publish_web }}
+                            <label class="form-check-label" for="{{ form.is_publish_web.id_for_label }}">WEB公開する</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row py-4">
+                    <div class="col col-2"></div>
+                    <div class="col col-4 text-center">
+                        <input type="submit" value="保存" class="btn btn-primary d-block mx-auto">
+                    </div>
+                    <div class="col col-4 text-center">
+                        {% if back_url %}
+                            <a href="{{ back_url }}" class="btn btn-secondary">戻る</a>
+                        {% else %}
+                            <a href="{% url 'property_property' property.oid %}?page=files_page#file-anchor" class="btn btn-secondary">戻る</a>
+                        {% endif %}
+                    </div>
+                    <div class="col col-2"></div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block page_bottom %}
+    <script src="{% static 'property_mgr/js/prevent_double_submit.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'property_mgr/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block head_title %}物件所在地一覧 地図非表示物件所在地{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{% static 'search/css/style.css' %}">
+{% endblock %}
+
+{% block page_top %}{% endblock %}
+
+{% block header %}{% endblock %}
+
+{% block h1_title %}【物件所在地一覧】地図非表示物件所在地{% endblock %}
+
+{% block contents %}
+    <div id="search-conditions-form">
+        <form action="" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="row gy-3">
+                <div class="col col-2 col-form-label"><label class="float-right">物件所在地名</label></div>
+                <div class="col col-8">{{ form.name }}</div>
+                <div class="col col-2"></div>
+
+                <div class="col col-2 col-form-label"><label class="float-right">地域</label></div>
+                <div class="col col-8">
+                    <div class="row gx-2">
+                        <div class="col col-4">{{ form.pref }}</div>
+                        <div class="col col-4">{{ form.city }}</div>
+                        <div class="col col-4">{{ form.area }}</div>
+                    </div>
+                </div>
+                <div class="col col-2"></div>
+
+                <div class="col col-2"></div>
+                <div class="col col-4">
+                    <input type="submit" value="検索" class="btn d-block mx-auto d-flex align-items-center btn-primary">
+                </div>
+                <div class="col col-4">
+                    <input type="button" value="クリア" v-on:click="clearConditions($event)" class="btn d-block mx-auto d-flex align-items-center btn-secondary">
+                </div>
+                <div class="col col-2"></div>
+            </div>
+        </form>
+    </div>
+
+    {% include 'search/includes/hide_search_map_property_location_pagination.html' %}
+    {% include 'search/includes/hide_search_map_property_location_list.html' %}
+    {% include 'search/includes/hide_search_map_property_location_pagination.html' %}
+
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block page_bottom %}
+    <script type="text/javascript" src="{% static 'search/js/search_name_area.js' %}"></script>
+    <script type="text/javascript">
+        var searchApp = createSearchNameAreaVue(
+            "{{ api_key }}",
+            "{{ default_pref_id | default_if_none:'0' }}",
+            "{{ default_name | default_if_none:'' | escapejs }}",
+            "{{ default_pref | default_if_none:'0' }}",
+            "{{ default_city | default_if_none:'0' }}",
+            "{{ default_area | default_if_none:'0' }}"
+        );
+    </script>
+{% endblock %}

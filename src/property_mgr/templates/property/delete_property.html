@@ -1,0 +1,106 @@
+{% extends 'property_mgr/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block head_title %}物件削除 {{ data.name|default:'（名称未設定）' }}{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="{% static 'property_mgr/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'property/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'property/css/style_ids.css' %}">
+{% endblock %}
+
+{% block page_top %}{% endblock %}
+{% block header %}{% endblock %}
+
+{% block h1_title %}【物件削除】{{ data.name|default:'（名称未設定）' }}{% endblock %}
+
+{% block contents %}
+<div id="delete-form">
+    {% if back_url %}
+        <form action="{% url 'property_delete_property' data.oid %}?back_url={{ escaped_back_url }}" method="post">
+    {% else %}
+        <form action="{% url 'property_delete_property' data.oid %}" method="post">
+    {% endif %}
+        {% csrf_token %}
+
+        {% if form.errors %}
+            <div class="alert alert-danger">
+            {% for field in form %}
+                {% for error in field.errors %}
+                    <p class="mb-0">*&nbsp;{{ field.label }} : {{ error }}</p>
+                {% endfor %}
+            {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="row py-2 justify-content-center">
+            <div class="col col-12 col-md-8 col-lg-6">
+                <!-- 物件概要 -->
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="row py-1">
+                            <div class="col col-4 text-end text-muted">物件取引名:</div>
+                            <div class="col col-8 fw-bold">{{ data.name|default:'（名称未設定）' }}</div>
+                        </div>
+                        <div class="row py-1">
+                            <div class="col col-4 text-end text-muted">所在地名:</div>
+                            <div class="col col-8">{{ data.property_location.name }}</div>
+                        </div>
+                        <div class="row py-1">
+                            <div class="col col-4 text-end text-muted">物件種別:</div>
+                            <div class="col col-8">{{ data.property_type.name|default:'---' }}</div>
+                        </div>
+                        <div class="row py-1">
+                            <div class="col col-4 text-end text-muted">売買価格:</div>
+                            <div class="col col-8 fw-bold text-primary">{{ data.price_text|default:'未定' }}</div>
+                        </div>
+                        <div class="row py-1">
+                            <div class="col col-4 text-end text-muted">状況:</div>
+                            <div class="col col-8">{{ data.property_status.name|default:'---' }}</div>
+                        </div>
+                        <div class="row py-1">
+                            <div class="col col-4 text-end text-muted">担当スタッフ:</div>
+                            <div class="col col-8">{{ data.staff.staff_name|default:'---' }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 削除確認チェック -->
+                <div class="row py-3">
+                    <div class="col col-12 text-center">
+                        <div class="form-check d-inline-block">
+                            {{ form.confirm }}
+                            <label class="form-check-label text-danger fw-bold" for="{{ form.confirm.id_for_label }}">
+                                物件「{{ data.name|default:'（名称未設定）' }}」の削除を確認しました。
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ボタン部 -->
+                <div class="row py-3">
+                    <div class="col col-2"></div>
+                    <div class="col col-4 text-center">
+                        <input type="submit" value="削除" class="btn btn-danger d-block mx-auto">
+                    </div>
+                    <div class="col col-4 text-center">
+                        {% if back_url %}
+                            <a href="{{ back_url }}" class="btn btn-secondary">戻る</a>
+                        {% else %}
+                            <a href="{% url 'property_property_location' property_location.oid %}?page=properties_page" class="btn btn-secondary">戻る</a>
+                        {% endif %}
+                    </div>
+                    <div class="col col-2"></div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block page_bottom %}
+    <script src="{% static 'property_mgr/js/prevent_double_submit.js' %}"></script>
+{% endblock %}

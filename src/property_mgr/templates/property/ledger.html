@@ -1,0 +1,387 @@
+{% load static %}
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="robots" content="none" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="referrer" content="no-referrer-when-downgrade">
+    <title>物件台帳 - {{ property.name|default:'（取引名なし）' }}</title>
+    <link rel="shortcut icon" href="{% static 'property_mgr/images/favicon.ico' %}">
+    <link rel="stylesheet" href="{% static 'lib/bootstrap5/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'lib/leaflet/leaflet.css' %}" />
+    <link rel="stylesheet" href="{% static 'property/css/ledger.css' %}">
+    <script type="text/javascript" src="{% static 'lib/bootstrap5/js/bootstrap.min.js' %}"></script>
+    <script type="text/javascript" src="{% static 'lib/vue3/vue.global.prod.js' %}"></script>
+    <script src="{% static 'lib/leaflet/leaflet.js' %}"></script>
+</head>
+<body>
+<div id="container">
+    <div id="header">
+        <div class="row p-3">
+            <div id="btn_print" class="col col-12">
+                <input type="button" value="印刷" onclick="window.print();"/>
+            </div>
+        </div>
+    </div>
+
+    <div id="contents">
+        <div id="details">
+            <div class="row py-2">
+                <div class="col col-12 py-2 ledger-title">
+                    {{ property.property_type.name }} 【{{ property.name|default:'（取引名なし）' }}】
+                    <span class="fs-6 fw-normal ms-2">（媒介: {{ property.brokerage_type.name|default:'未定' }}）</span>
+                </div>
+
+                <div class="col col-4 py-2">
+                    <span class="fs-5 fw-bold text-danger">価格: {{ property.price_text }}</span>
+                    {% if property.price_comment %}<span class="ms-2">（{{ property.price_comment }}）</span>{% endif %}
+                </div>
+                <div class="col col-3 py-2">
+                    <span class="fw-bold">現況:</span> {{ property.property_condition.name|default:'-----' }}
+                    {% if property.is_owner_change %}<span class="nowrap">【オーナーチェンジ】</span>{% endif %}
+                    {% if property.property_condition_comment %}<span>（{{ property.property_condition_comment }}）</span>{% endif %}
+                </div>
+                <div class="col col-3 py-2">
+                    <span class="fw-bold">引渡:</span> {{ property.handover_type.name|default:'-----' }}
+                    {% if property.handover_comment %}<span>（{{ property.handover_comment }}）</span>{% endif %}
+                </div>
+                <div class="col col-2 py-2 text-center">
+                    {{ property.property_publish_type.name|default:'-----' }}
+                </div>
+
+                {% if property.appeal_point %}
+                <div class="col col-12 py-2">
+                    <span class="fw-bold">【アピールポイント】</span> {{ property.appeal_point }}
+                </div>
+                {% endif %}
+
+                <div class="col col-12 py-1">
+                    <span class="fw-bold">住所:</span>
+                    {% if property_location.postal_code %}〒{{ property_location.postal_code }}&nbsp;{% endif %}
+                    {{ property_location.pref.name | default_if_none:'' }}{{ property_location.city.name | default_if_none:'' }}{{ property_location.town_address | default_if_none:'' }} {{ property_location.house_no | default_if_none:'' }}
+                </div>
+                {% if property.property_type.is_condo or property.property_type.is_business %}
+                    {% if property_location.building_name or property_location.building_no or property.room_no %}
+                    <div class="col col-12 py-1">
+                        {% if property_location.building_name or property_location.building_no %}
+                            <span class="fw-bold">建物名称:</span>
+                            {% if property_location.building_name %}{{ property_location.building_name }}{% endif %}
+                            {% if property_location.building_no %}<span class="ms-1">{{ property_location.building_no }}棟</span>{% endif %}
+                        {% endif %}
+                        {% if property.room_no %}
+                            <span class="{% if property_location.building_name or property_location.building_no %}ms-3 {% endif %}fw-bold">部屋番号:</span> {{ property.room_no }}号室
+                        {% endif %}
+                        {% if property.room_direction_id %}
+                            <span class="{% if property_location.building_name or property_location.building_no or property.room_no %}ms-3 {% endif %}fw-bold">部屋向き:</span> {{ property.room_direction.name }}
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                {% endif %}
+
+                <div class="col col-12 py-1">
+                    <span class="fw-bold">最寄駅・交通:</span>
+                    {% if property_location.nearest_station1 %}<span>① {{ property_location.nearest_station1 }}</span>{% endif %}
+                    {% if property_location.nearest_station2 %}<span class="ms-2">② {{ property_location.nearest_station2 }}</span>{% endif %}
+                    {% if property_location.nearest_station3 %}<span class="ms-2">③ {{ property_location.nearest_station3 }}</span>{% endif %}
+                    {% if property_location.other_transportation %}<span class="ms-2">その他交通: {{ property_location.other_transportation }}</span>{% endif %}
+                </div>
+
+                <div class="col col-12 py-1">
+                    <span class="fw-bold">接道:</span>
+                    接道種別: {{ property_location.road_frontage_type.name|default:'-----' }}
+                    {% if property_location.road_text1 %}<span class="ms-2">① {{ property_location.road_text1 }}</span>{% endif %}
+                    {% if property_location.road_text2 %}<span class="ms-2">② {{ property_location.road_text2 }}</span>{% endif %}
+                    {% if property_location.road_text3 %}<span class="ms-2">③ {{ property_location.road_text3 }}</span>{% endif %}
+                    {% if property_location.road_text4 %}<span class="ms-2">④ {{ property_location.road_text4 }}</span>{% endif %}
+                </div>
+
+                {% if not property.property_type.is_condo %}
+                    <div class="col col-6 py-1">
+                        <span class="fw-bold">土地面積:</span>
+                        {{ property.land_area_type.name|default:'' }} {{ property.land_area_text }} m<sup>2</sup>
+                        {% if property.land_area_comment %}<span>（{{ property.land_area_comment }}）</span>{% endif %}
+                    </div>
+                    <div class="col col-6 py-1">
+                        <span class="fw-bold">負担金:</span>
+                        {% if property.contribution %}{{ property.contribution|intcomma }}円{% else %}-----{% endif %}
+                        {% if property.contribution_comment %}<span>（{{ property.contribution_comment }}）</span>{% endif %}
+                    </div>
+
+                    <div class="col col-6 py-1">
+                        <span class="fw-bold">私道情報:</span>
+                        {{ property.private_road_type.name|default:'-----' }}
+                        {% if property.private_road_area %} 面積: {{ property.private_road_area }}m<sup>2</sup>{% endif %}
+                        {% if property.private_road_comment %}<span>（{{ property.private_road_comment }}）</span>{% endif %}
+                    </div>
+                    <div class="col col-6 py-1">
+                        <span class="fw-bold">セットバック:</span>
+                        {{ property.setback_type.name|default:'-----' }}
+                        {% if property.setback_area %} 面積: {{ property.setback_area }}m<sup>2</sup>{% endif %}
+                        {% if property.setback_comment %}<span>（{{ property.setback_comment }}）</span>{% endif %}
+                    </div>
+
+                    <div class="col col-12 py-1">
+                        <span class="nowrap"><span class="fw-bold">地目:</span> {{ property.land_category.name|default:'-----' }}</span>
+                        {% if property.current_land_category_id %}<span class="nowrap"><span class="fw-bold">現況地目:</span>{{ property.current_land_category.name }}</span>{% endif %}
+                        {% if property.land_category_comment %}<span class="nowrap">（{{ property.land_category_comment }}）</span>{% endif %}
+                        <span class="nowrap"><span class="fw-bold">国土法届出:</span> {{ property.nlupa.name|default:'-----' }}</span>
+                        <span class="nowrap"><span class="fw-bold">都市計画:</span> {{ property_location.city_planning.name|default:'-----' }}</span>
+                        <span class="nowrap"><span class="fw-bold">用途地域:</span> {{ property_location.zoning.name|default:'-----' }}{% if property_location.zoning_comment %}（{{ property_location.zoning_comment }}）{% endif %}</span>
+                        {% if property_location.special_use_district %}<span class="nowrap"><span class="fw-bold">特別用途地区:</span> {{ property_location.special_use_district }}</span>{% endif %}
+                        {% if property_location.other_regulation %}<span class="nowrap"><span class="fw-bold">その他規制:</span> {{ property_location.other_regulation }}</span>{% endif %}
+                    </div>
+
+                    <div class="col col-6 py-1">
+                        <span>
+                            <span class="fw-bold">建蔽率:</span>
+                            {{ property_location.building_coverage_ratio|default:'--' }}%{% if property_location.building_coverage_ratio_comment %}（{{ property_location.building_coverage_ratio_comment }}）{% endif %}
+                        </span>
+                        <span>
+                            <span class="fw-bold">容積率:</span>
+                            {{ property_location.floor_area_ratio|default:'--' }}%{% if property_location.floor_area_ratio_comment %}（{{ property_location.floor_area_ratio_comment }}）{% endif %}
+                        </span>
+                    </div>
+                    <div class="col col-6 py-1">
+                        <span class="fw-bold">土地権利:</span>
+                        {{ property.land_right.name|default:'-----' }}
+                        {% if property.land_right_comment %}<span>（{{ property.land_right_comment }}）</span>{% endif %}
+                    </div>
+                {% endif %}
+
+                {% if property.property_type.is_condo %}
+                    <div class="col col-6 py-1">
+                        <span class="fw-bold">専有面積:</span>
+                        {{ property.room_area_type.name|default:'' }} {{ property.room_area_text }} m<sup>2</sup>
+                    </div>
+                    <div class="col col-6 py-1">
+                        <span class="fw-bold">室外空間:</span>
+                        {{ property.balcony_type.name|default:'-----' }}
+                        {% if property.balcony_area %}{{ property.balcony_area_text }} m<sup>2</sup>{% endif %}
+                    </div>
+                    <div class="col col-6 py-1">
+                        <span class="fw-bold">管理費:</span>
+                        {% if property.maintenance_fee %}{{ property.maintenance_fee|intcomma }}円{% else %}--{% endif %}
+                        {% if property.maintenance_fee_comment %}<span>（{{ property.maintenance_fee_comment }}）</span>{% endif %}
+                    </div>
+                    <div class="col col-6 py-1">
+                        <span class="fw-bold">修繕積立金:</span>
+                        {% if property.reserve_fund %}{{ property.reserve_fund|intcomma }}円{% else %}--{% endif %}
+                        {% if property.reserve_fund_comment %}<span>（{{ property.reserve_fund_comment }}）</span>{% endif %}
+                    </div>
+                    <div class="col col-6 py-1">
+                        <div>
+                            <span class="fw-bold">敷地面積:</span>
+                            {{ property.land_area_text }} m<sup>2</sup>
+                        </div>
+                        {% if property.land_share_right_id %}
+                        <div>
+                            <span class="fw-bold">敷地権:</span>
+                            {{ property.land_share_right.name }}{% if property.land_share_right_ratio or property.land_share_right_comment %}（{% if property.land_share_right_ratio %}{{ property.land_share_right_ratio }}{% endif %}{% if property.land_share_right_ratio and property.land_share_right_comment %} / {% endif %}{% if property.land_share_right_comment %}{{ property.land_share_right_comment }}{% endif %}）{% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="col col-6 py-1">
+                        <span class="fw-bold">総戸数:</span>
+                        {{ property.building_rooms|default:'--' }} 戸
+                    </div>
+                    <div class="col col-6 py-1">
+                        <span class="fw-bold">駐車場:</span>
+                        {{ property.condo_parking.name|default:'-----' }}
+                        {% if property.condo_parking_comment %}<span>（{{ property.condo_parking_comment }}）</span>{% endif %}
+                    </div>
+                    <div class="col col-6 py-1">
+                        <span class="fw-bold">駐輪場:</span>
+                        {{ property.condo_bike_parking.name|default:'-----' }}
+                        {% if property.condo_bike_parking_comment %}<span>（{{ property.condo_bike_parking_comment }}）</span>{% endif %}
+                    </div>
+                    <div class="col col-6 py-1">
+                        <span class="fw-bold">施工会社:</span> {{ property.construction_company|default:'-----' }}
+                    </div>
+                    <div class="col col-6 py-1">
+                        <span class="fw-bold">管理会社:</span> {{ property.management_company|default:'-----' }}
+                    </div>
+                    <div class="col col-12 py-1">
+                        <span class="fw-bold">管理形態 / 管理人:</span>
+                        {{ property.condo_management.name|default:'-----' }} / {{ property.condo_caretaker_type.name|default:'-----' }}
+                        {% if property.condo_management_comment %}<span>（{{ property.condo_management_comment }}）</span>{% endif %}
+                    </div>
+                {% endif %}
+
+                {% if property.property_type.is_land %}
+                    <div class="col col-6 py-1">
+                        <span class="fw-bold">土地状況 / 地勢:</span>
+                        {{ property.land_condition.name|default:'-----' }}
+                        {% if property.land_condition_comment %}（{{ property.land_condition_comment }}）{% endif %} /
+                        {{ property_location.terrain.name|default:'-----' }}
+                    </div>
+                    <div class="col col-6 py-1">
+                        <span class="fw-bold">建築条件:</span>
+                        {{ property.conditional_land.name|default:'-----' }}
+                        {% if property.conditional_land_note %}<span>（{{ property.conditional_land_note }}）</span>{% endif %}
+                    </div>
+                    <div class="col col-6 py-1">
+                        <span class="fw-bold">最適用途:</span> {{ property.best_use.name|default:'-----' }}
+                    </div>
+                    <div class="col col-6 py-1">
+                        <span class="fw-bold">主施設:</span> {{ property.main_facility|default:'-----' }}
+                    </div>
+                {% endif %}
+
+                {% if not property.property_type.is_land %}
+                    <div class="col col-6 py-1">
+                        <span class="fw-bold">構造:</span>
+                        {{ property.structure.name|default:'-----' }}
+                        {% if property.is_terraced_house %}【連戸】{% endif %}
+                        {% if property.structure_comment %}<span>（{{ property.structure_comment }}）</span>{% endif %}
+                    </div>
+                    <div class="col col-6 py-1">
+                        <span class="fw-bold">完成年月:</span>
+                        {{ property.build_year_month_text|default:'-----' }}
+                    </div>
+                    <div class="col col-6 py-1">
+                        <span class="fw-bold">階数:</span>
+                        地上 {{ property.building_floors|default:'--' }} 階建
+                        {% if property.building_undergrounds > 0 %}（地下 {{ property.building_undergrounds }} 階）{% endif %}
+                        {% if property.property_type.is_condo and property.room_floor %} / 所在階: {{ property.room_floor }} 階{% endif %}
+                    </div>
+                {% endif %}
+
+                {% if property.property_type.is_house or property.property_type.is_business %}
+                    <div class="col col-6 py-1">
+                        <span class="fw-bold">建物延床面積:</span>
+                        {{ property.total_floor_area_text }} m<sup>2</sup>
+                    </div>
+                    <div class="col col-6 py-1">
+                        <span class="fw-bold">建物向き:</span>
+                        {% if property.building_direction_id %}{{ property.building_direction.name }}{% else %}-----{% endif %}
+                        {% if property.is_terraced_house %}<span>【連戸】</span>{% endif %}
+                        {% if property.is_non_rebuildable %}<span>【再建築不可】</span>{% endif %}
+                    </div>
+                    <div class="col col-6 py-1">
+                        <span class="fw-bold">駐車場:</span>
+                        {% if property.house_parking %}有{% else %}無{% endif %}
+                        {% if property.house_parking_comment %}<span>（{{ property.house_parking_comment }}）</span>{% endif %}
+                    </div>
+                {% endif %}
+
+                {% if not property.property_type.is_land and property.layout_type_id %}
+                    <div class="col col-12 py-1">
+                        <span class="fw-bold">間取:</span>
+                        {{ property.layout_type.name|default:'-----' }}
+                        {% if property.layout_detail_text %}（{{ property.layout_detail_text }}）{% endif %}
+                        {% if property.layout_comment %}<span class="ms-2">備考: {{ property.layout_comment }}</span>{% endif %}
+                    </div>
+                {% endif %}
+
+                {% if property.property_type.is_business %}
+                    <div class="col col-12 py-1">
+                        <div>
+                            <span class="fw-bold">事業用情報:</span>
+                            種別: {{ property.business_use_type.name|default:'-----' }}
+                            {% if property.business_use_comment %}<span class="ms-2">（{{ property.business_use_comment }}）</span>{% endif %}
+                        </div>
+                        {% if property.business_use_yield_note %}
+                        <div>
+                            <span class="fw-bold">利回り等備考:</span> {{ property.business_use_yield_note | linebreaksbr }}
+                        </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                {% if property.has_sale_info %}
+                <div class="col col-12 py-1">
+                    <span class="fw-bold">販売条件:</span>
+                    {% if property.sale_building_rooms > 0 %}販売戸数: {{ property.sale_building_rooms }}戸{% endif %}
+                    {% if property.sale_lower_price > 0 %} / 価格帯: {{ property.sale_lower_price_text }}{% if property.sale_upper_price > 0 %} 〜 {{ property.sale_upper_price_text }}{% endif %}{% endif %}
+                    {% if property.sale_lower_most_price_range > 0 %} / 最多価格帯: {{ property.sale_lower_most_price_range_text }}{% if property.sale_upper_most_price_range > 0 %} 〜 {{ property.sale_upper_most_price_range_text }}{% endif %}{% endif %}
+                    {% if property.sale_most_price_range_rooms > 0 %}（{{ property.sale_most_price_range_rooms }}戸）{% endif %}
+                </div>
+                {% endif %}
+
+                {% if property.special_note %}
+                <div class="col col-12 py-1">
+                    <span class="fw-bold">【特記事項】</span> {{ property.special_note }}
+                </div>
+                {% endif %}
+
+                <div class="col col-6 py-1">
+                    <span class="fw-bold">【報酬情報】</span>
+                    {{ property.commission_type.name|default:'-----' }}
+                    {% if property.commission_rate > 0 %}（{{ property.commission_rate }}%）{% endif %}
+                    {% if property.commission_amount > 0 %} 金額: {{ property.commission_amount|intcomma }}円{% endif %}
+                </div>
+                <div class="col col-6 py-1">
+                    <span class="fw-bold">【業者広告】</span>
+                    {% if property.allow_trader_ad %}
+                        広告可
+                        (ポータル:{% if property.allow_trader_portal %}可{% else %}不可{% endif %} / 自社サイト:{% if property.allow_trader_hp %}可{% else %}不可{% endif %} / 紙面:{% if property.allow_trader_paper %}可{% else %}不可{% endif %} / 写真:{% if property.allow_trader_picture %}可{% else %}不可{% endif %})
+                    {% else %}
+                        広告不可
+                    {% endif %}
+                    {% if property.trader_ad_comment %}<span>（{{ property.trader_ad_comment }}）</span>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div id="images">
+            <div class="row frame">
+                {% for entry in pictures %}
+                    <div class="col col-4 text-center">
+                        <img src="/viewer/public_media/property_locations/{{ property_location.file_oid }}/pictures/{{ entry.item.file_name }}" alt="{{ entry.item.picture_type.name }}" class="img-fluid border" style="max-height: 250px; object-fit: contain;">
+                        <div class="small fw-bold">{% if entry.is_location %}所在地: {% endif %}{{ entry.item.picture_type.name }}</div>
+                        {% if entry.item.comment %}<div class="small text-muted">{{ entry.item.comment }}</div>{% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if property_location.lat > 0 and property_location.lng > 0 %}
+        <div id="map-image">
+            <div class="row frame py-1 justify-content-center">
+                <div class="col col-auto">
+                    <div id="id_map"></div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div id="contact">
+            <div class="row frame py-2">
+                <div class="col col-12">
+                    <div class="fw-bold mb-1">【取扱会社・連絡先】</div>
+                    <div>
+                        <span class="fs-5 fw-bold">{{ company.company_name }}</span>
+                        {% if property.department %}<span class="fs-5 ms-2">{{ property.department.department_name }}</span>{% endif %}
+                        {% if company.agency_no %}<span class="ms-3">宅建免許番号: {{ company.agency_no }}</span>{% endif %}
+                    </div>
+                    <div>
+                        {% if property.department.address %}
+                            〒{{ property.department.postal_code }} {{ property.department.address }}
+                        {% else %}
+                            〒{{ company.postal_code }} {{ company.address }}
+                        {% endif %}
+                    </div>
+                    <div>
+                        TEL: {% if property.department.tel %}{{ property.department.tel }}{% else %}{{ company.tel }}{% endif %}
+                        / FAX: {% if property.department.fax %}{{ property.department.fax }}{% else %}{{ company.fax }}{% endif %}
+                        {% if property.staff %}<span class="ms-3 fw-bold">担当者: {{ property.staff.full_name }}</span>{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript" src="{% static 'property/js/ledger.js' %}"></script>
+<script type="text/javascript">
+    var app = createLedgerVue(
+        {{ property_location.lat|default:0 }},
+        {{ property_location.lng|default:0 }}
+    );
+</script>
+</body>
+</html>

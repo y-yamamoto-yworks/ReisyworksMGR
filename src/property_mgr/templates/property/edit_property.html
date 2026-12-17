@@ -1,0 +1,684 @@
+{% extends 'property_mgr/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block head_title %}物件編集 {{ property.oid }}{% endblock %}
+
+{% block head %}
+  <link rel="stylesheet" href="{% static 'property_mgr/css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'property/css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'property/css/style_ids.css' %}">
+{% endblock %}
+
+{% block page_top %}{% endblock %}
+{% block header %}{% endblock %}
+
+{% block h1_title %}【物件編集】 {{ property.property_location.name | default_if_none:'' }}{% endblock %}
+
+{% block contents %}
+<div id="data-form">
+  <div class="label-links mb-3">
+    <ul class="d-flex flex-wrap gap-2 list-unstyled">
+      <li><a href="#base-anchor" class="btn btn-sm btn-outline-primary">基本・媒介・担当</a></li>
+      <li><a href="#price-anchor" class="btn btn-sm btn-outline-primary">価格・条件</a></li>
+      <li><a href="#seller-anchor" class="btn btn-sm btn-outline-primary">売主・登記</a></li>
+      <li><a href="#ad-anchor" class="btn btn-sm btn-outline-primary">広告承諾設定</a></li>
+      <li><a href="#land-anchor" class="btn btn-sm btn-outline-primary">土地情報</a></li>
+      <li><a href="#law-anchor" class="btn btn-sm btn-outline-primary">法令上の制限</a></li>
+      <li><a href="#building-anchor" class="btn btn-sm btn-outline-primary">建物情報</a></li>
+      <li><a href="#layout-anchor" class="btn btn-sm btn-outline-primary">間取り詳細</a></li>
+      <li><a href="#condo-anchor" class="btn btn-sm btn-outline-primary">マンション情報</a></li>
+      <li><a href="#business-anchor" class="btn btn-sm btn-outline-primary">その他</a></li>
+    </ul>
+  </div>
+
+  {% if back_url %}
+    <form action="{% url 'property_edit_property' property.oid %}?back_url={{ escaped_back_url }}" method="post">
+  {% else %}
+    <form action="{% url 'property_edit_property' property.oid %}" method="post">
+  {% endif %}
+    {% csrf_token %}
+
+    {% if form.errors %}
+      <div class="alert alert-danger">
+        {% for field in form %}
+          {% for error in field.errors %}
+            <p class="mb-0">*&nbsp;{{ field.label }}: {{ error }}</p>
+          {% endfor %}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="row py-2 my-2">
+      <div class="col col-2"></div>
+      <div class="col col-4 text-center">
+        <input type="submit" value="保存" class="btn btn-primary d-block mx-auto">
+      </div>
+      <div class="col col-4 text-center">
+        {% if back_url %}
+          <a href="{{ back_url }}" class="btn btn-secondary">戻る</a>
+        {% else %}
+          <a href="{% url 'property_property' property.oid %}" class="btn btn-secondary">戻る</a>
+        {% endif %}
+      </div>
+      <div class="col col-2"></div>
+    </div>
+
+    <span id="base-anchor" class="anchor-link"></span>
+    <div class="row category-title">
+      <div class="col col-12">【1. 基本情報・媒介・担当】</div>
+    </div>
+    <div class="row category-contents">
+      <div class="col col-12">
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>物件取引名:</label></div>
+          <div class="col">{{ form.name }}</div>
+        </div>
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>物件種別:</label></div>
+          <div class="col col-auto">{{ form.property_type }}</div>
+          <div class="col col-auto col-form-label"><label>公開種別:</label></div>
+          <div class="col col-auto">{{ form.property_publish_type }}</div>
+          <div class="col col-auto col-form-label"><label>物件状況:</label></div>
+          <div class="col col-auto">{{ form.property_status }}</div>
+        </div>
+        <div class="row py-1">
+          <div class="col col-auto col-form-label"><label>状況備考:</label></div>
+          <div class="col">{{ form.status_note }}</div>
+        </div>
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>担当部署:</label></div>
+          <div class="col col-auto d-flex align-items-center">
+            {{ form.department }}
+            <span class="fw-bold me-2">[[ departmentName ]]</span>
+            <button type="button" class="btn btn-sm btn-outline-secondary" @click="openDepartmentModal">選択</button>
+          </div>
+          <div class="col col-auto col-form-label"><label>担当者:</label></div>
+          <div class="col col-auto d-flex align-items-center">
+            {{ form.staff }}
+            <span class="fw-bold me-2">[[ staffName ]]</span>
+            <button type="button" class="btn btn-sm btn-outline-secondary" @click="openStaffModal">選択</button>
+          </div>
+        </div>
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>媒介種別:</label></div>
+          <div class="col col-auto">{{ form.brokerage_type }}</div>
+          <div class="col col-auto col-form-label"><label>他社媒介業者:</label></div>
+          <div class="col col-auto">{{ form.open_trader }}</div>
+          <div class="col col-auto col-form-label"><label>媒介コメント:</label></div>
+          <div class="col">{{ form.brokerage_comment }}</div>
+        </div>
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label d-flex align-items-center">
+            {{ form.is_registered_reins }}
+            <label class="form-check-label ms-1" for="id_is_registered_reins">レインズ登録済</label>
+          </div>
+          <div class="col col-auto col-form-label"><label>登録日:</label></div>
+          <div class="col col-auto">{{ form.reins_register_date }}</div>
+        </div>
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>現況:</label></div>
+          <div class="col col-auto">{{ form.property_condition }}</div>
+          <div class="col col-auto col-form-label d-flex align-items-center ms-2">
+            {{ form.is_owner_change }}
+            <label class="form-check-label ms-1" for="id_is_owner_change">オーナーチェンジ</label>
+          </div>
+          <div class="col col-auto col-form-label"><label>現況コメント:</label></div>
+          <div class="col">{{ form.property_condition_comment }}</div>
+        </div>
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>引渡種別:</label></div>
+          <div class="col col-auto">{{ form.handover_type }}</div>
+          <div class="col col-auto col-form-label"><label>引渡コメント:</label></div>
+          <div class="col">{{ form.handover_comment }}</div>
+        </div>
+      </div>
+    </div>
+
+    <span id="price-anchor" class="anchor-link"></span>
+    <div class="row category-title">
+      <div class="col col-12">【2. 価格・負担金・報酬・アピール条件】</div>
+    </div>
+    <div class="row category-contents">
+      <div class="col col-12">
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>売買価格:</label></div>
+          <div class="col col-auto d-flex align-items-center">
+            {{ form.price }}<span class="ms-1">円</span>
+          </div>
+          <div class="col col-auto col-form-label"><label>価格コメント:</label></div>
+          <div class="col">{{ form.price_comment }}</div>
+        </div>
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>負担金:</label></div>
+          <div class="col col-auto d-flex align-items-center">
+            {{ form.contribution }}<span class="ms-1">円</span>
+          </div>
+          <div class="col col-auto col-form-label"><label>負担金コメント:</label></div>
+          <div class="col">{{ form.contribution_comment }}</div>
+        </div>
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>仲介報酬形態:</label></div>
+          <div class="col col-auto">{{ form.commission_type }}</div>
+          <div class="col col-auto col-form-label"><label>報酬割合:</label></div>
+          <div class="col col-auto d-flex align-items-center">
+            {{ form.commission_rate }}<span class="ms-1">%</span>
+          </div>
+          <div class="col col-auto col-form-label"><label>報酬金額:</label></div>
+          <div class="col col-auto d-flex align-items-center">
+            {{ form.commission_amount }}<span class="ms-1">円</span>
+          </div>
+        </div>
+        <div class="row py-1">
+          <div class="col col-12 col-form-label"><label>アピールポイント:</label></div>
+          <div class="col col-12">{{ form.appeal_point }}</div>
+        </div>
+        <div class="row py-1">
+          <div class="col col-12 col-form-label"><label>特記事項:</label></div>
+          <div class="col col-12">{{ form.special_note }}</div>
+        </div>
+        <div class="row py-1">
+          <div class="col col-12 col-form-label"><label>物件備考:</label></div>
+          <div class="col col-12">{{ form.property_note }}</div>
+        </div>
+      </div>
+    </div>
+
+    <span id="seller-anchor" class="anchor-link"></span>
+    <div class="row category-title">
+      <div class="col col-12">【3. 売主情報・登記情報】</div>
+    </div>
+    <div class="row category-contents">
+      <div class="col col-12">
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>売主名:</label></div>
+          <div class="col col-auto">{{ form.seller_name }}</div>
+          <div class="col col-auto col-form-label"><label>売主連絡先1:</label></div>
+          <div class="col col-auto">{{ form.seller_tel1 }}</div>
+          <div class="col col-auto col-form-label"><label>売主連絡先2:</label></div>
+          <div class="col col-auto">{{ form.seller_tel2 }}</div>
+        </div>
+        <div class="row py-1">
+          <div class="col col-auto col-form-label"><label>売主住所:</label></div>
+          <div class="col">{{ form.seller_address }}</div>
+        </div>
+        <div class="row py-1">
+          <div class="col col-auto col-form-label"><label>売主備考:</label></div>
+          <div class="col">{{ form.seller_note }}</div>
+        </div>
+        <hr class="my-2">
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>登記名義人:</label></div>
+          <div class="col col-auto">{{ form.registered_holder_name }}</div>
+          <div class="col col-auto col-form-label"><label>不動産番号:</label></div>
+          <div class="col col-auto">{{ form.property_no }}</div>
+          <div class="col col-auto col-form-label"><label>登記コメント:</label></div>
+          <div class="col">{{ form.registered_comment }}</div>
+        </div>
+        <div class="row py-1">
+          <div class="col col-auto col-form-label"><label>登記所在地:</label></div>
+          <div class="col">{{ form.registered_address }}</div>
+        </div>
+      </div>
+    </div>
+
+    <span id="ad-anchor" class="anchor-link"></span>
+    <div class="row category-title">
+      <div class="col col-12">【4. 広告・掲載承諾設定】</div>
+    </div>
+    <div class="row category-contents">
+      <div class="col col-12">
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>自社広告許諾:</label></div>
+          <div class="col col-auto d-flex gap-4">
+            <span class="d-flex align-items-center">{{ form.allow_ad }}<label class="ms-1" for="id_allow_ad">広告可</label></span>
+            <span class="d-flex align-items-center">{{ form.allow_picture }}<label class="ms-1" for="id_allow_picture">写真可</label></span>
+            <span class="d-flex align-items-center">{{ form.allow_posting_flyer }}<label class="ms-1" for="id_allow_posting_flyer">チラシ投函可</label></span>
+          </div>
+        </div>
+        <div class="row py-1">
+          <div class="col col-auto col-form-label"><label>自社広告備考:</label></div>
+          <div class="col">{{ form.ad_note }}</div>
+        </div>
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>WEB掲載:</label></div>
+          <div class="col col-auto d-flex align-items-center">
+            {{ form.is_publish_web }}<label class="ms-1" for="id_is_publish_web">掲載する</label>
+          </div>
+        </div>
+        <div class="row py-1">
+          <div class="col col-auto col-form-label"><label>WEBアピールコピー:</label></div>
+          <div class="col">{{ form.web_appeal_copy }}</div>
+        </div>
+        <div class="row py-1">
+          <div class="col col-auto col-form-label"><label>WEBアピール:</label></div>
+          <div class="col">{{ form.web_appeal }}</div>
+        </div>
+        <div class="row py-1">
+          <div class="col col-auto col-form-label"><label>WEB備考:</label></div>
+          <div class="col">{{ form.web_note }}</div>
+        </div>
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>他社広告許諾:</label></div>
+          <div class="col col-auto d-flex flex-wrap gap-4">
+            <span class="d-flex align-items-center">{{ form.allow_trader_ad }}<label class="ms-1" for="id_allow_trader_ad">広告可</label></span>
+            <span class="d-flex align-items-center">{{ form.allow_trader_portal }}<label class="ms-1" for="id_allow_trader_portal">ポータル可</label></span>
+            <span class="d-flex align-items-center">{{ form.allow_trader_hp }}<label class="ms-1" for="id_allow_trader_hp">自社HP可</label></span>
+            <span class="d-flex align-items-center">{{ form.allow_trader_paper }}<label class="ms-1" for="id_allow_trader_paper">紙媒体可</label></span>
+            <span class="d-flex align-items-center">{{ form.allow_trader_picture }}<label class="ms-1" for="id_allow_trader_picture">写真可</label></span>
+          </div>
+        </div>
+        <div class="row py-1">
+          <div class="col col-auto col-form-label"><label>他社広告コメント:</label></div>
+          <div class="col">{{ form.trader_ad_comment }}</div>
+        </div>
+      </div>
+    </div>
+
+    <span id="land-anchor" class="anchor-link"></span>
+    <div class="row category-title">
+      <div class="col col-12">【5. 土地情報】</div>
+    </div>
+    <div class="row category-contents">
+      <div class="col col-12">
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>土地面積種別:</label></div>
+          <div class="col col-auto">{{ form.land_area_type }}</div>
+          <div class="col col-auto col-form-label"><label>土地面積:</label></div>
+          <div class="col col-auto d-flex align-items-center">
+            {{ form.land_area }}<span class="ms-1">㎡</span>
+          </div>
+          <div class="col col-auto col-form-label"><label>面積コメント:</label></div>
+          <div class="col">{{ form.land_area_comment }}</div>
+        </div>
+
+        <div class="row mt-3 mb-1">
+          <div class="col col-12 fw-bold text-secondary border-bottom pb-1">売土地・売家用情報</div>
+        </div>
+
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>私道負担種別:</label></div>
+          <div class="col col-auto">{{ form.private_road_type }}</div>
+          <div class="col col-auto col-form-label"><label>私道面積:</label></div>
+          <div class="col col-auto d-flex align-items-center">
+            {{ form.private_road_area }}<span class="ms-1">㎡</span>
+          </div>
+          <div class="col col-auto col-form-label"><label>私道コメント:</label></div>
+          <div class="col">{{ form.private_road_comment }}</div>
+        </div>
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>セットバック種別:</label></div>
+          <div class="col col-auto">{{ form.setback_type }}</div>
+          <div class="col col-auto col-form-label"><label>セットバック面積:</label></div>
+          <div class="col col-auto d-flex align-items-center">
+            {{ form.setback_area }}<span class="ms-1">㎡</span>
+          </div>
+          <div class="col col-auto col-form-label"><label>セットバックコメント:</label></div>
+          <div class="col">{{ form.setback_comment }}</div>
+        </div>
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>土地権利:</label></div>
+          <div class="col col-auto">{{ form.land_right }}</div>
+          <div class="col col-auto col-form-label"><label>権利コメント:</label></div>
+          <div class="col col-auto">{{ form.land_right_comment }}</div>
+          <div class="col col-auto col-form-label"><label>土地状況:</label></div>
+          <div class="col col-auto">{{ form.land_condition }}</div>
+          <div class="col col-auto col-form-label"><label>現況コメント:</label></div>
+          <div class="col">{{ form.land_condition_comment }}</div>
+        </div>
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>建築条件:</label></div>
+          <div class="col col-auto">{{ form.conditional_land }}</div>
+          <div class="col col-auto col-form-label"><label>最適用途:</label></div>
+          <div class="col col-auto">{{ form.best_use }}</div>
+        </div>
+        <div class="row py-1">
+          <div class="col col-auto col-form-label"><label>建築条件備考:</label></div>
+          <div class="col">{{ form.conditional_land_note }}</div>
+        </div>
+        <div class="row py-1">
+          <div class="col col-auto col-form-label"><label>主施設:</label></div>
+          <div class="col">{{ form.main_facility }}</div>
+        </div>
+      </div>
+    </div>
+
+    <span id="law-anchor" class="anchor-link"></span>
+    <div class="row category-title">
+      <div class="col col-12">【6. 法令上の制限】</div>
+    </div>
+    <div class="row category-contents">
+      <div class="col col-12">
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>国土法届出:</label></div>
+          <div class="col col-auto">{{ form.nlupa }}</div>
+          <div class="col col-auto col-form-label"><label>地目(登記):</label></div>
+          <div class="col col-auto">{{ form.land_category }}</div>
+          <div class="col col-auto col-form-label"><label>現況地目:</label></div>
+          <div class="col col-auto">{{ form.current_land_category }}</div>
+          <div class="col col-auto col-form-label"><label>地目コメント:</label></div>
+          <div class="col">{{ form.land_category_comment }}</div>
+        </div>
+      </div>
+    </div>
+
+    <span id="building-anchor" class="anchor-link"></span>
+    <div class="row category-title">
+      <div class="col col-12">【7. 建物情報・設備】</div>
+    </div>
+    <div class="row category-contents">
+      <div class="col col-12">
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>構造:</label></div>
+          <div class="col col-auto">{{ form.structure }}</div>
+          <div class="col col-auto col-form-label"><label>構造コメント:</label></div>
+          <div class="col col-auto">{{ form.structure_comment }}</div>
+          <div class="col col-auto col-form-label"><label>完成年月:</label></div>
+          <div class="col col-auto d-flex align-items-center">
+            {{ form.build_year }}<span class="mx-1">年</span>
+            {{ form.build_month }}<span class="ms-1">月</span>
+          </div>
+        </div>
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>階数:</label></div>
+          <div class="col col-auto d-flex align-items-center">
+            {{ form.building_floors }}<span class="mx-1">階建 (地下</span>
+            {{ form.building_undergrounds }}<span class="ms-1">階)</span>
+          </div>
+          <div class="col col-auto col-form-label"><label>総戸数:</label></div>
+          <div class="col col-auto d-flex align-items-center">
+            {{ form.building_rooms }}<span class="ms-1">戸</span>
+          </div>
+        </div>
+
+        <div class="row mt-3 mb-1">
+          <div class="col col-12 fw-bold text-secondary border-bottom pb-1">売家用情報</div>
+        </div>
+
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>建築確認:</label></div>
+          <div class="col col-auto">{{ form.building_permit }}</div>
+          <div class="col col-auto col-form-label"><label>確認番号:</label></div>
+          <div class="col col-auto">{{ form.building_permit_no }}</div>
+          <div class="col col-auto d-flex align-items-center ms-3">
+            {{ form.is_non_rebuildable }}
+            <label class="form-check-label ms-1 text-danger" for="id_is_non_rebuildable">再建築不可</label>
+          </div>
+          <div class="col col-auto d-flex align-items-center ms-3">
+            {{ form.is_terraced_house }}
+            <label class="form-check-label ms-1" for="id_is_terraced_house">連戸</label>
+          </div>
+        </div>
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>建物向き:</label></div>
+          <div class="col col-auto">{{ form.building_direction }}</div>
+          <div class="col col-auto d-flex align-items-center ms-3">
+            {{ form.house_parking }}
+            <label class="form-check-label ms-1" for="id_house_parking">駐車場有</label>
+          </div>
+          <div class="col col-auto col-form-label"><label>駐車場コメント:</label></div>
+          <div class="col">{{ form.house_parking_comment }}</div>
+        </div>
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>延床面積:</label></div>
+          <div class="col col-auto d-flex align-items-center">{{ form.total_floor_area }}<span class="ms-1">㎡</span></div>
+          <div class="col col-auto col-form-label"><label>1F:</label></div>
+          <div class="col col-auto d-flex align-items-center">{{ form.first_floor_area }}<span class="ms-1">㎡</span></div>
+          <div class="col col-auto col-form-label"><label>2F:</label></div>
+          <div class="col col-auto d-flex align-items-center">{{ form.second_floor_area }}<span class="ms-1">㎡</span></div>
+          <div class="col col-auto col-form-label"><label>3F:</label></div>
+          <div class="col col-auto d-flex align-items-center">{{ form.third_floor_area }}<span class="ms-1">㎡</span></div>
+          <div class="col col-auto col-form-label"><label>他:</label></div>
+          <div class="col col-auto d-flex align-items-center">{{ form.other_floor_area }}<span class="ms-1">㎡</span></div>
+        </div>
+      </div>
+    </div>
+
+    <span id="layout-anchor" class="anchor-link"></span>
+    <div class="row category-title">
+      <div class="col col-12">【8. 間取り詳細】</div>
+    </div>
+    <div class="row category-contents">
+      <div class="col col-12">
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>間取種別:</label></div>
+          <div class="col col-auto">{{ form.layout_type }}</div>
+          <div class="col col-auto col-form-label"><label>間取コメント:</label></div>
+          <div class="col">{{ form.layout_comment }}</div>
+        </div>
+        <div class="card my-2">
+          <div class="card-header py-1 bg-light font-weight-bold">洋室 (帖数)</div>
+          <div class="card-body py-2">
+            <div class="row g-2 align-items-center">
+              <div class="col"><span class="small text-muted d-block">洋1</span>{{ form.western_style_room1 }}</div>
+              <div class="col"><span class="small text-muted d-block">洋2</span>{{ form.western_style_room2 }}</div>
+              <div class="col"><span class="small text-muted d-block">洋3</span>{{ form.western_style_room3 }}</div>
+              <div class="col"><span class="small text-muted d-block">洋4</span>{{ form.western_style_room4 }}</div>
+              <div class="col"><span class="small text-muted d-block">洋5</span>{{ form.western_style_room5 }}</div>
+              <div class="col"><span class="small text-muted d-block">洋6</span>{{ form.western_style_room6 }}</div>
+              <div class="col"><span class="small text-muted d-block">洋7</span>{{ form.western_style_room7 }}</div>
+              <div class="col"><span class="small text-muted d-block">洋8</span>{{ form.western_style_room8 }}</div>
+              <div class="col"><span class="small text-muted d-block">洋9</span>{{ form.western_style_room9 }}</div>
+              <div class="col"><span class="small text-muted d-block">洋10</span>{{ form.western_style_room10 }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="card my-2">
+          <div class="card-header py-1 bg-light font-weight-bold">和室 (帖数)</div>
+          <div class="card-body py-2">
+            <div class="row g-2 align-items-center">
+              <div class="col"><span class="small text-muted d-block">和1</span>{{ form.japanese_style_room1 }}</div>
+              <div class="col"><span class="small text-muted d-block">和2</span>{{ form.japanese_style_room2 }}</div>
+              <div class="col"><span class="small text-muted d-block">和3</span>{{ form.japanese_style_room3 }}</div>
+              <div class="col"><span class="small text-muted d-block">和4</span>{{ form.japanese_style_room4 }}</div>
+              <div class="col"><span class="small text-muted d-block">和5</span>{{ form.japanese_style_room5 }}</div>
+              <div class="col"><span class="small text-muted d-block">和6</span>{{ form.japanese_style_room6 }}</div>
+              <div class="col"><span class="small text-muted d-block">和7</span>{{ form.japanese_style_room7 }}</div>
+              <div class="col"><span class="small text-muted d-block">和8</span>{{ form.japanese_style_room8 }}</div>
+              <div class="col"><span class="small text-muted d-block">和9</span>{{ form.japanese_style_room9 }}</div>
+              <div class="col"><span class="small text-muted d-block">和10</span>{{ form.japanese_style_room10 }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="card my-2">
+          <div class="card-header py-1 bg-light font-weight-bold">キッチン・その他</div>
+          <div class="card-body py-2">
+            <div class="row g-2 mb-2 align-items-center">
+              <div class="col-md-4 d-flex align-items-center gap-1">
+                <span class="small text-muted">K1:</span>{{ form.kitchen_type1 }}{{ form.kitchen1 }}
+              </div>
+              <div class="col-md-4 d-flex align-items-center gap-1">
+                <span class="small text-muted">K2:</span>{{ form.kitchen_type2 }}{{ form.kitchen2 }}
+              </div>
+              <div class="col-md-4 d-flex align-items-center gap-1">
+                <span class="small text-muted">K3:</span>{{ form.kitchen_type3 }}{{ form.kitchen3 }}
+              </div>
+            </div>
+            <div class="row g-2 align-items-center">
+              <div class="col"><span class="small text-muted d-block">納戸1</span>{{ form.store_room1 }}</div>
+              <div class="col"><span class="small text-muted d-block">納戸2</span>{{ form.store_room2 }}</div>
+              <div class="col"><span class="small text-muted d-block">納戸3</span>{{ form.store_room3 }}</div>
+              <div class="col"><span class="small text-muted d-block">ロフト1</span>{{ form.loft1 }}</div>
+              <div class="col"><span class="small text-muted d-block">ロフト2</span>{{ form.loft2 }}</div>
+              <div class="col"><span class="small text-muted d-block">サンルーム1</span>{{ form.sun_room1 }}</div>
+              <div class="col"><span class="small text-muted d-block">サンルーム2</span>{{ form.sun_room2 }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <span id="condo-anchor" class="anchor-link"></span>
+    <div class="row category-title">
+      <div class="col col-12">【9. マンション情報】</div>
+    </div>
+    <div class="row category-contents">
+      <div class="col col-12">
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>部屋番号:</label></div>
+          <div class="col col-auto d-flex align-items-center">{{ form.room_no }}<span class="ms-1">号室</span></div>
+          <div class="col col-auto col-form-label"><label>所在階:</label></div>
+          <div class="col col-auto d-flex align-items-center">{{ form.room_floor }}<span class="ms-1">階</span></div>
+          <div class="col col-auto col-form-label"><label>部屋向き:</label></div>
+          <div class="col col-auto">{{ form.room_direction }}</div>
+        </div>
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>専有面積種別:</label></div>
+          <div class="col col-auto">{{ form.room_area_type }}</div>
+          <div class="col col-auto col-form-label"><label>専有面積:</label></div>
+          <div class="col col-auto d-flex align-items-center">{{ form.room_area }}<span class="ms-1">㎡</span></div>
+          <div class="col col-auto col-form-label"><label>室外空間種別:</label></div>
+          <div class="col col-auto">{{ form.balcony_type }}</div>
+          <div class="col col-auto col-form-label"><label>室外空間面積:</label></div>
+          <div class="col col-auto d-flex align-items-center">{{ form.balcony_area }}<span class="ms-1">㎡</span></div>
+        </div>
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>駐車場:</label></div>
+          <div class="col col-auto">{{ form.condo_parking }}</div>
+          <div class="col col-auto col-form-label"><label>駐車場コメント:</label></div>
+          <div class="col">{{ form.condo_parking_comment }}</div>
+        </div>
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>駐輪場:</label></div>
+          <div class="col col-auto">{{ form.condo_bike_parking }}</div>
+          <div class="col col-auto col-form-label"><label>駐輪場コメント:</label></div>
+          <div class="col">{{ form.condo_bike_parking_comment }}</div>
+        </div>
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>管理費:</label></div>
+          <div class="col col-auto d-flex align-items-center">{{ form.maintenance_fee }}<span class="ms-1">円</span></div>
+          <div class="col col-auto col-form-label"><label>管理費コメント:</label></div>
+          <div class="col">{{ form.maintenance_fee_comment }}</div>
+        </div>
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>修繕積立金:</label></div>
+          <div class="col col-auto d-flex align-items-center">{{ form.reserve_fund }}<span class="ms-1">円</span></div>
+          <div class="col col-auto col-form-label"><label>修繕費コメント:</label></div>
+          <div class="col">{{ form.reserve_fund_comment }}</div>
+        </div>
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>敷地権種別:</label></div>
+          <div class="col col-auto">{{ form.land_share_right }}</div>
+          <div class="col col-auto col-form-label"><label>敷地権割合:</label></div>
+          <div class="col col-auto">{{ form.land_share_right_ratio }}</div>
+          <div class="col col-auto col-form-label"><label>敷地権コメント:</label></div>
+          <div class="col">{{ form.land_share_right_comment }}</div>
+        </div>
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>施工会社:</label></div>
+          <div class="col col-auto">{{ form.construction_company }}</div>
+          <div class="col col-auto col-form-label"><label>管理会社:</label></div>
+          <div class="col col-auto">{{ form.management_company }}</div>
+          <div class="col col-auto col-form-label"><label>管理形態:</label></div>
+          <div class="col col-auto">{{ form.condo_management }}</div>
+          <div class="col col-auto col-form-label"><label>管理人種別:</label></div>
+          <div class="col col-auto">{{ form.condo_caretaker_type }}</div>
+        </div>
+        <div class="row py-1">
+          <div class="col col-auto col-form-label"><label>管理コメント:</label></div>
+          <div class="col">{{ form.condo_management_comment }}</div>
+        </div>
+      </div>
+    </div>
+
+    <span id="business-anchor" class="anchor-link"></span>
+    <div class="row category-title">
+      <div class="col col-12">【10. その他】</div>
+    </div>
+    <div class="row category-contents">
+      <div class="col col-12">
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>販売戸数:</label></div>
+          <div class="col col-auto d-flex align-items-center">{{ form.sale_building_rooms }}<span class="ms-1">戸</span></div>
+          <div class="col col-auto col-form-label"><label>販売価格帯:</label></div>
+          <div class="col col-auto d-flex align-items-center">
+            {{ form.sale_lower_price }}<span class="mx-1">円 〜</span>
+            {{ form.sale_upper_price }}<span class="ms-1">円</span>
+          </div>
+        </div>
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>最多価格帯:</label></div>
+          <div class="col col-auto d-flex align-items-center">
+            {{ form.sale_lower_most_price_range }}<span class="mx-1">円 〜</span>
+            {{ form.sale_upper_most_price_range }}<span class="ms-1">円</span>
+          </div>
+          <div class="col col-auto col-form-label"><label>最多価格帯戸数:</label></div>
+          <div class="col col-auto d-flex align-items-center">{{ form.sale_most_price_range_rooms }}<span class="ms-1">戸</span></div>
+        </div>
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label"><label>事業用種別:</label></div>
+          <div class="col col-auto">{{ form.business_use_type }}</div>
+          <div class="col col-auto col-form-label"><label>事業用コメント:</label></div>
+          <div class="col">{{ form.business_use_comment }}</div>
+        </div>
+        <div class="row py-1">
+          <div class="col col-auto col-form-label"><label>利回り備考:</label></div>
+          <div class="col">{{ form.business_use_yield_note }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row py-4 my-2">
+      <div class="col col-2"></div>
+      <div class="col col-4 text-center">
+        <input type="submit" value="保存" class="btn btn-primary d-block mx-auto">
+      </div>
+      <div class="col col-4 text-center">
+        {% if back_url %}
+          <a href="{{ back_url }}" class="btn btn-secondary">戻る</a>
+        {% else %}
+          <a href="{% url 'property_property' property.oid %}" class="btn btn-secondary">戻る</a>
+        {% endif %}
+      </div>
+      <div class="col col-2"></div>
+    </div>
+
+  </form>
+
+  <dialog ref="selectDepartmentModal" id="select-department-modal" class="app-modal-dialog" style="width: 420px; max-height: 80vh;">
+    <div class="app-modal-header p-2 border-bottom">
+      <h5 class="m-0">担当部署選択</h5>
+    </div>
+    <div class="app-modal-body p-3">
+      <select class="form-select" v-model="selectedDepartment">
+        <option v-for="dept in selectDepartments" :value="dept.id">[[ dept.department_name ]]</option>
+      </select>
+    </div>
+    <div class="app-modal-footer p-2 border-top d-flex justify-content-end gap-2">
+      <button type="button" class="btn btn-secondary" @click="cancelCloseDepartmentModal">キャンセル</button>
+      <button type="button" class="btn btn-primary" @click="okCloseDepartmentModal">OK</button>
+    </div>
+  </dialog>
+
+  <dialog ref="selectStaffModal" id="select-staff-modal" class="app-modal-dialog" style="width: 420px; max-height: 80vh;">
+    <div class="app-modal-header p-2 border-bottom">
+      <h5 class="m-0">担当スタッフ選択</h5>
+    </div>
+    <div class="app-modal-body p-3">
+      <select class="form-select" v-model="selectedStaff">
+        <option v-for="st in selectStaffs" :value="st.id">[[ st.staff_name ]]</option>
+      </select>
+    </div>
+    <div class="app-modal-footer p-2 border-top d-flex justify-content-end gap-2">
+      <button type="button" class="btn btn-secondary" @click="cancelCloseStaffModal">キャンセル</button>
+      <button type="button" class="btn btn-primary" @click="okCloseStaffModal">OK</button>
+    </div>
+  </dialog>
+</div>
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block page_bottom %}
+  <script src="{% static 'property_mgr/js/dialog.js' %}"></script>
+  <script type="text/javascript" src="{% static 'property/js/edit_property.js' %}"></script>
+  <script type="text/javascript">
+    var app = createEditPropertyVue(
+      "{{ api_key }}",
+      {{ property.department_id | default:0 }},
+      "{{ property.department.department_name | default_if_none:'' }}",
+      {{ property.staff_id | default:0 }},
+      "{{ property.staff.staff_name | default_if_none:'' }}"
+    );
+  </script>
+{% endblock %}

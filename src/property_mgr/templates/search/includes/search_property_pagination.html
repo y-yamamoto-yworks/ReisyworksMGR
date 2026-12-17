@@ -1,0 +1,26 @@
+{% load static %}
+{% if properties %}
+<div class="pagination">
+    <div class="pagination-count">全 {{ properties.paginator.count | default_if_none:'0' }} 件</div>
+    {% if properties.paginator.num_pages > 1 %}
+        {% if properties.has_previous %}
+        <div class="pagination-previous">
+            <span class="pagination-item"><a href="{{ page_base_url }}{% if query_string %}?{{ query_string }}{% endif %}">&lt;&lt;</a></span>
+            <span class="pagination-item"><a href="{{ page_base_url }}{% if properties.previous_page_number > 1 %}{{ properties.previous_page_number }}{% endif %}{% if query_string %}?{{ query_string }}{% endif %}">&lt;</a></span>
+        </div>
+        {% endif %}
+        {% for index in properties.paginator.page_range %}
+        {% if index > 1 %}|{% endif %}
+        <span class="pagination-item">
+            {% if index != properties.number %}<a href="{{ page_base_url }}{% if index > 1 %}{{ index }}{% endif %}{% if query_string %}?{{ query_string }}{% endif %}">{% endif %}{{ index }}{% if index != properties.number %}</a>{% endif %}
+        </span>
+        {% endfor %}
+        {% if properties.has_next %}
+        <div class="pagination-next">
+            <span class="pagination-item"><a href="{{ page_base_url }}{{ properties.next_page_number }}{% if query_string %}?{{ query_string }}{% endif %}">&gt;</a></span>
+            <span class="pagination-item"><a href="{{ page_base_url }}{{ properties.paginator.num_pages }}{% if query_string %}?{{ query_string }}{% endif %}">&gt;&gt;</a></span>
+        </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endif %}

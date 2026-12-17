@@ -1,0 +1,109 @@
+{% extends 'property_mgr/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block head_title %}物件所在地削除 {{ data.name|default:'（名称未設定）' }}{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="{% static 'property_mgr/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'property/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'property/css/style_ids.css' %}">
+{% endblock %}
+
+{% block page_top %}{% endblock %}
+{% block header %}{% endblock %}
+
+{% block h1_title %}【物件所在地削除】{{ data.name|default:'（名称未設定）' }}{% endblock %}
+
+{% block contents %}
+<div id="delete-form">
+    {% if is_deletable %}
+        {% if back_url %}
+            <form action="{% url 'property_delete_property_location' data.oid %}?back_url={{ escaped_back_url }}" method="post">
+        {% else %}
+            <form action="{% url 'property_delete_property_location' data.oid %}" method="post">
+        {% endif %}
+            {% csrf_token %}
+
+            {% if form.errors %}
+                <div class="alert alert-danger">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <p class="mb-0">*&nbsp;{{ field.label }} : {{ error }}</p>
+                    {% endfor %}
+                {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="row py-2 justify-content-center">
+                <div class="col col-12 col-md-8 col-lg-6">
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="row py-1">
+                                <div class="col col-4 text-end text-muted">所在地名称:</div>
+                                <div class="col col-8 fw-bold">{{ data.name|default:'（名称未設定）' }}</div>
+                            </div>
+                            <div class="row py-1">
+                                <div class="col col-4 text-end text-muted">種別:</div>
+                                <div class="col col-8">{{ data.property_location_type.name|default:'---' }}</div>
+                            </div>
+                            <div class="row py-1">
+                                <div class="col col-4 text-end text-muted">住所:</div>
+                                <div class="col col-8">{{ data.pref.name|default:'' }}{{ data.city.name|default:'' }}{{ data.town_address|default:'' }}{{ data.town_name|default:'' }}{{ data.house_no|default:'' }}{{ data.building_no|default:'' }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row py-3">
+                        <div class="col col-12 text-center">
+                            <div class="form-check d-inline-block">
+                                {{ form.confirm }}
+                                <label class="form-check-label text-danger fw-bold" for="{{ form.confirm.id_for_label }}">
+                                    物件所在地「{{ data.name|default:'（名称未設定）' }}」の削除を確認しました。
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row py-3">
+                        <div class="col col-2"></div>
+                        <div class="col col-4 text-center">
+                            <input type="submit" value="削除" class="btn btn-danger d-block mx-auto">
+                        </div>
+                        <div class="col col-4 text-center">
+                            {% if back_url %}
+                                <a href="{{ back_url }}" class="btn btn-secondary">戻る</a>
+                            {% else %}
+                                <a href="{% url 'search_property_locations_all' %}" class="btn btn-secondary">戻る</a>
+                            {% endif %}
+                        </div>
+                        <div class="col col-2"></div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    {% else %}
+        <div class="row py-4 justify-content-center">
+            <div class="col col-12 col-md-8 col-lg-6 text-center">
+                <div class="alert alert-warning py-3">
+                    <p class="fw-bold mb-2">物件が登録されているため、物件所在地の削除ができません。</p>
+                    <p class="mb-0 text-muted">物件所在地を削除するためには、登録されている物件をすべて削除してください。</p>
+                </div>
+                <div class="py-3">
+                    {% if back_url %}
+                        <a href="{{ back_url }}" class="btn btn-secondary">戻る</a>
+                    {% else %}
+                        <a href="{% url 'search_property_locations_all' %}" class="btn btn-secondary">戻る</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block page_bottom %}
+    <script src="{% static 'property_mgr/js/prevent_double_submit.js' %}"></script>
+{% endblock %}

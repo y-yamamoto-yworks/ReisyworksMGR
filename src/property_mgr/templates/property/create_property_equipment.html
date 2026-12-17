@@ -1,0 +1,68 @@
+{% extends 'property_mgr/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block head_title %}物件設備追加{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{% static 'property_mgr/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'property/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'property/css/style_ids.css' %}">
+{% endblock %}
+
+{% block page_top %}{% endblock %}
+{% block header %}{% endblock %}
+
+{% block h1_title %}【物件設備追加】{{ property.name|default:'（名称未設定）' }}{% endblock %}
+
+{% block contents %}
+    <div id="create-form">
+    {% if back_url %}
+        <form action="{% url 'property_create_property_equipment' property.oid %}?back_url={{ escaped_back_url }}" method="post">
+    {% else %}
+        <form action="{% url 'property_create_property_equipment' property.oid %}" method="post">
+    {% endif %}
+        {% csrf_token %}
+            {% if form.errors %}
+                <div class="alert alert-danger">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <p class="mb-0">*&nbsp;{{ field.label }} : {{ error }}</p>
+                    {% endfor %}
+                {% endfor %}
+                </div>
+            {% endif %}
+            <div class="row py-1 justify-content-center">
+                <div class="col col-auto">
+                    <div class="row py-1 align-items-center">
+                        <div class="col col-auto col-form-label"><label class="float-right fw-bold">カテゴリ</label></div>
+                        <div class="col col-auto">{{ form.equipment_category }}</div>
+                        <div class="col col-auto">
+                            <input type="submit" name="load_equipments" value="絞込み" class="btn btn-secondary">
+                        </div>
+                    </div>
+                    <div class="row py-1 align-items-center">
+                        <div class="col col-auto col-form-label"><label class="float-right fw-bold">設備</label></div>
+                        <div class="col col-auto">{{ form.equipments }}</div>
+                    </div>
+                    <div class="row py-3">
+                        <div class="col col-2"></div>
+                        <div class="col col-4">
+                            <input type="submit" value="追加" class="btn d-block mx-auto d-flex align-items-center btn-primary">
+                        </div>
+                        <div class="col col-4">
+                        {% if back_url %}
+                            <a href="{{ back_url }}" class="btn btn-secondary">戻る</a>
+                        {% else %}
+                            <a href="{% url 'property_property' property.oid %}?page=equipments_page#equipment-anchor" class="btn btn-secondary">戻る</a>
+                        {% endif %}
+                        </div>
+                        <div class="col col-2"></div>
+                    </div>
+                </div>
+            </div>
+         </form>
+    </div>
+{% endblock %}
+
+{% block footer %}{% endblock %}
+{% block page_bottom %}{% endblock %}

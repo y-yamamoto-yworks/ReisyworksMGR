@@ -1,0 +1,40 @@
+#link-add-item {
+    padding-left: 50px;
+    font-size: 12px;
+}
+
+#link-change-list {
+    padding-right: 50px;
+    font-size: 12px;
+}
+
+#data-list-header {
+    padding: 10px 20px 0 20px;
+}
+
+#data-list {
+    padding: 0 20px 10px 20px;
+}
+
+#data-list .row {
+    border: 0px;
+}
+
+#data-list .col {
+    border: solid 1px black;
+}
+
+/* 各項目 */
+#id_company_name,
+#id_company_kana,
+#id_shop_name {
+    width: 100%;
+}
+
+#id_agency_no {
+    width: 300px;
+}
+
+#id_pm_no {
+    width: 300px;
+}

@@ -1,0 +1,43 @@
+"""
+System Name: Reisyworks
+Project Name: property_mgr
+Encoding: UTF-8
+Copyright (C) 2026 Yasuhiro Yamamoto
+"""
+
+from unittest import TestCase
+from django.test import Client
+from django.urls import reverse
+import warnings
+from api.api_helper import ApiHelper
+
+
+class StationViewSetTest(TestCase):
+    """
+    駅ビューセットのテスト
+    """
+    def setUp(self):
+        warnings.simplefilter('ignore')
+        self.client = Client()
+
+        response = self.client.post(
+            reverse('login'),
+            {'username': 't-baibai', 'password': 'guest1234'},
+            follow=True
+        )
+        self.assertEqual(response.status_code, 200)
+
+    def test_get_station_view_set(self):
+        url = reverse(
+            'api_stations',
+            args=[
+                '70',        # 地下鉄烏丸線
+            ],
+        )
+        response = self.client.get(url, HTTP_X_API_KEY=ApiHelper.get_key())
+        self.assertEqual(response.status_code, 200)
+        station = response.data[0]
+        self.assertEqual(station['name'], '国際会館')
+
+        response_invalid = self.client.get(url, HTTP_X_API_KEY='AABBCCDDEEFF')
+        self.assertEqual(response_invalid.status_code, 403)

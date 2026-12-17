@@ -1,0 +1,141 @@
+{% extends 'property_mgr/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block head_title %}物件所在地作成{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{% static 'property/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'property/css/style_ids.css' %}">
+{% endblock %}
+
+{% block page_top %}{% endblock %}
+
+{% block header %}{% endblock %}
+
+{% block h1_title %}【物件所在地作成】{% endblock %}
+
+{% block contents %}
+    <div id="create-form">
+    {% if back_url %}
+        <form action="{% url 'property_create_property_location' %}?back_url={{ escaped_back_url }}" method="post" enctype="multipart/form-data">
+    {% else %}
+        <form action="{% url 'property_create_property_location' %}" method="post" enctype="multipart/form-data">
+    {% endif %}
+        {% csrf_token %}
+            {% if form.errors %}
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <p>*&nbsp;{{ field.label }} : {{ error }}</p>
+                    {% endfor %}
+                 {% endfor %}
+            {% endif %}
+            <div class="row py-1 justify-content-center">
+                <div class="col col-12">
+                    <div class="row py-1">
+                        <div class="col col-2 col-md-1 col-form-label text-end">
+                            <label class="float-right"><span class="text-danger">*</span>&nbsp;種別</label>
+                        </div>
+                        <div class="col container-fluid">{{ form.property_location_type }}</div>
+                    </div>
+
+                    <div class="row py-1">
+                        <div class="col col-2 col-md-1 col-form-label text-end">
+                            <label class="float-right"><span class="text-danger">*</span>&nbsp;所在地名</label>
+                        </div>
+                        <div class="col container-fluid">{{ form.name }}</div>
+                    </div>
+
+                    <div class="row py-1">
+                        <div class="col col-2 col-md-1 col-form-label text-end">
+                            <label class="float-right">〒</label>
+                        </div>
+                        <div class="col col-auto">{{ form.postal_code }}</div>
+                        <div class="col col-auto">
+                            <input type="button" value="検索" v-on:click="searchAddress($event)" class="btn d-block d-flex align-items-center btn-info">
+                        </div>
+                    </div>
+
+                    <div class="row py-1">
+                        <div class="col col-2 col-md-1 col-form-label text-end">
+                            <label class="float-right"><span class="text-danger">*</span>&nbsp;都道府県</label>
+                        </div>
+                        <div class="col col-auto">{{ form.pref }}</div>
+                        <div class="col col-auto col-form-label text-end">
+                            <label class="float-right"><span class="text-danger">*</span>&nbsp;市区町村</label>
+                        </div>
+                        <div class="col col-auto">{{ form.city }}</div>
+                        <div class="col col-auto col-form-label text-end">
+                            <label class="float-right"><span class="text-danger">*</span>&nbsp;エリア</label>
+                        </div>
+                        <div class="col col-auto">{{ form.area }}</div>
+                    </div>
+
+                    <div class="row py-1">
+                        <div class="col col-2 col-md-1 col-form-label text-end">
+                            <label class="float-right"><span class="text-danger">*</span>&nbsp;町名</label>
+                        </div>
+                        <div class="col col-5 col-md-6">{{ form.town_address }}</div>
+                        <div class="col col-2 col-md-1 col-form-label text-end">
+                            <label class="float-right"><span class="text-danger">*</span>&nbsp;番地</label>
+                        </div>
+                        <div class="col col-3 col-md-2">{{ form.house_no }}</div>
+                    </div>
+
+                    <div class="row py-1">
+                        <div class="col col-2 col-md-1 col-form-label text-end">
+                            <label class="float-right">建物名</label>
+                        </div>
+                        <div class="col col-6 col-md-8">{{ form.building_name }}</div>
+                        <div class="col col-2 col-md-1 col-form-label text-end">
+                            <label class="float-right">棟名</label>
+                        </div>
+                        <div class="col col-2 col-md-2">{{ form.building_no }}</div>
+                    </div>
+
+                    <div class="row py-1">
+                        <div class="col col-2 col-md-1 col-form-label text-end">
+                            <label class="float-right">建物カナ</label>
+                        </div>
+                        <div class="col col-6 col-md-8 container-fluid">{{ form.building_kana }}</div>
+                        <div class="col col-4 col-md-3"></div>
+                    </div>
+
+                    <div class="row py-3">
+                        <div class="col col-2"></div>
+                        <div class="col col-4">
+                            <input type="submit" value="追加" class="btn d-block mx-auto d-flex align-items-center btn-primary">
+                        </div>
+                        <div class="col col-4">
+                        {% if back_url %}
+                            <a href="{{ back_url }}" class="btn btn-secondary">戻る</a>
+                        {% else %}
+                            <input type="button" value="戻る" onclick="history.back();" class="btn d-block mx-auto d-flex align-items-center btn-secondary">
+                        {% endif %}
+                        </div>
+                        <div class="col col-2"></div>
+                    </div>
+                </div>
+            </div>
+         </form>
+    </div>
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block page_bottom %}
+    <script type="text/javascript" src="{% static 'lib/autokana/autokana.js' %}" defer></script>
+    <script type="text/javascript" src="{% static 'property/js/create_property_location.js' %}"></script>
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function() {
+            AutoKana.bind("#id_building_name", "#id_building_kana", { katakana: true });
+        });
+
+        var app = createCreatePropertyLocationVue(
+            "{{ api_key | default_if_none:'' }}",
+            {{ default_pref_id | default:0 }},
+            0,
+            0,
+            ""
+        );
+    </script>
+{% endblock %}

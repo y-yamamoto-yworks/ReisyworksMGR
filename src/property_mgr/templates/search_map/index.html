@@ -1,0 +1,44 @@
+{% extends 'property_mgr/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block head_title %}物件地図検索インデックス{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{% static 'search_map/css/style.css' %}">
+{% endblock %}
+
+{% block page_top %}{% endblock %}
+{% block header %}{% endblock %}
+{% block h1_title %}【物件地図検索】{% endblock %}
+
+{% block contents %}
+    {% if cities|length > 0 %}
+    <div id="city-list">
+        {% for city in cities %}
+        <div class="city">
+            <div class="row">
+                <div class="col col-12 py-1">
+                    <a href="{% url 'search_map_map' %}?lat={{ city.lat }}&lng={{ city.lng }}" class="btn btn-primary w-100">
+                        <span class="city-name">{{ city.name }}</span>
+                    </a>
+                </div>
+            </div>
+            {% if city.pointed_areas|length > 0 %}
+            <div class="row">
+                <div class="col col-12 py-1">
+                    <div class="areas">
+                    {% for area in city.pointed_areas %}
+                        <a href="{% url 'search_map_map' %}?lat={{ area.lat }}&lng={{ area.lng }}" class="btn btn-outline-primary">{{ area.name }}</a>
+                    {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+{% endblock %}
+
+{% block footer %}{% endblock %}
+{% block page_bottom %}{% endblock %}

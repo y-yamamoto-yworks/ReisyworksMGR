@@ -1,0 +1,158 @@
+{% extends 'property_mgr/base.html' %}
+{% load static %}
+{% load humanize %}
+
+    {% block head_title %}売買物件情報システム メニュー{% endblock %}
+    {% block head %}
+        <link rel="stylesheet" href="{% static 'menu/css/style.css' %}">
+        <link href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" rel="stylesheet">
+    {% endblock %}
+
+    {% block page_top %}{% endblock %}
+
+    {% block header %}
+        <div class="row gy-3">
+            <div class="col col-12 text-end">
+                <p class="user_info">{{ company.company_name }} : {{ user.last_name }} {{ user.first_name }}</p>
+            </div>
+        </div>
+    {% endblock %}
+
+    {% block h1_title %}【メニュー】{{ company.company_name | default_if_none:'' }}{% endblock %}
+
+    {% block contents %}
+        <div id="property-menu" class="menu-group">
+        {% if company.is_default %}
+            <div>※ 会社登録を行ってください。（登録後に再読み込みしてください。）</div>
+        {% else %}
+            <div class="row gx-3 gy-3">
+                <div class="col col-12">
+                    <h2>【物件データ管理】</h2>
+                </div>
+                <div class="col col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2">
+                    <div class="card">
+                        <div class="card-header text-center"><i class="fas fa-edit"></i> 物件登録</div>
+                        <div class="card-body">
+                            <div>物件情報の登録や更新を行うことができます。</div>
+                        </div>
+                        <div class="card-footer text-center">
+                            <a href="{% url 'search_property_locations_all' %}" class="btn btn-primary">物件登録</a>
+                        </div>
+                   </div>
+                </div>
+                <div class="col col-12">
+                    <hr class="my-1">
+                </div>
+                <div class="col col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2">
+                    <div class="card">
+                        <div class="card-header text-center"><i class="fas fa-map-marked-alt"></i> 物件地図検索</div>
+                        <div class="card-body">
+                            <div>地図上で範囲や条件を指定して物件の検索ができます。</div>
+                        </div>
+                        <div class="card-footer text-center">
+                            <a href="{% url 'search_map_index' %}" class="btn btn-primary">物件地図検索</a>
+                        </div>
+                   </div>
+                </div>
+                <div class="col col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2">
+                    <div class="card">
+                        <div class="card-header text-center"><i class="fas fa-search"></i> 物件条件検索</div>
+                        <div class="card-body">
+                            <div>詳細条件を指定して物件の検索ができます。</div>
+                        </div>
+                        <div class="card-footer text-center">
+                            <a href="{% url 'search_properties' %}" class="btn btn-primary">物件条件検索</a>
+                        </div>
+                   </div>
+                </div>
+                <div class="col col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2">
+                    <div class="card">
+                        <div class="card-header text-center"><i class="fas fa-search"></i> 物件確認検索</div>
+                        <div class="card-body">
+                            <div>売買仲介業者からの物件確認の対応のための検索です。</div>
+                        </div>
+                        <div class="card-footer text-center">
+                            <a href="{% url 'search_for_property_status_check' %}" class="btn btn-primary">物件確認検索</a>
+                        </div>
+                   </div>
+                </div>
+                <div class="col col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2">
+                    <div class="card">
+                        <div class="card-header text-center"><i class="fas fa-search"></i> 地図非表示検索</div>
+                        <div class="card-body">
+                            <div>地図検索非表示の物件所在地の一覧・検索ができます。</div>
+                        </div>
+                        <div class="card-footer text-center">
+                            <a href="{% url 'search_property_locations_hide_search_map' %}" class="btn btn-primary">地図非表示検索</a>
+                        </div>
+                   </div>
+                </div>
+            </div>
+        {% endif %}
+        </div>
+        {% if user.is_company_admin %}
+        <div id="system-menu" class="menu-group">
+            <div class="row gx-3 gy-3">
+                <div class="col col-12">
+                    <h2>【システム管理】</h2>
+                </div>
+                <div class="col col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2">
+                    <div class="card">
+                        <div class="card-header text-center"><i class="far fa-building"></i> 会社</div>
+                        <div class="card-body">
+                            <div>会社情報を管理します。</div>
+                        </div>
+                        <div class="card-footer text-center">
+                            <a href="{% url 'company_index' %}" class="btn btn-primary" target="_blank" rel="noopener noreferrer">会社</a>
+                        </div>
+                   </div>
+                </div>
+            {% if not company.is_default %}
+                <div class="col col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2">
+                    <div class="card">
+                        <div class="card-header text-center"><i class="fas fa-users"></i> 部署</div>
+                        <div class="card-body">
+                            <div>部署情報を管理します。</div>
+                        </div>
+                        <div class="card-footer text-center">
+                            <a href="{% url 'company_department_list' %}" class="btn btn-primary">部署</a>
+                        </div>
+                   </div>
+                </div>
+                <div class="col col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2">
+                    <div class="card">
+                        <div class="card-header text-center"><i class="fas fa-user"></i> スタッフ</div>
+                        <div class="card-body">
+                            <div>スタッフ情報を管理します。</div>
+                        </div>
+                        <div class="card-footer text-center">
+                            <a href="{% url 'company_staff_list' %}" class="btn btn-primary">スタッフ</a>
+                        </div>
+                   </div>
+                </div>
+                <div class="col col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2">
+                    <div class="card">
+                        <div class="card-header text-center"><i class="far fa-id-card"></i> システムユーザ</div>
+                        <div class="card-body">
+                            <div>システムを利用する自社ユーザを管理します。</div>
+                        </div>
+                        <div class="card-footer text-center">
+                            <a href="{% url 'users_user_list' %}" class="btn btn-primary">システムユーザ</a>
+                        </div>
+                   </div>
+                </div>
+            {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+    {% endblock %}
+
+    {% block footer %}
+        <form action="{% url 'logout' %}" method="post" class="pt-3">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary">ログアウト</button>
+        </form>
+    {% endblock %}
+
+    {% block page_bottom %}{% endblock %}

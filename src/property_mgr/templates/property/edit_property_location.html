@@ -1,0 +1,350 @@
+{% extends 'property_mgr/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block head_title %}物件所在地編集 {{ property_location.name }}{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{% static 'property/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'property/css/style_ids.css' %}">
+{% endblock %}
+
+{% block page_top %}{% endblock %}
+{% block header %}{% endblock %}
+
+{% block h1_title %}【物件所在地編集】 {{ property_location.name }}{% endblock %}
+
+{% block contents %}
+    <div id="data-form">
+        <div class="label-links">
+            <ul>
+                <li><a href="#base-anchor" class="btn btn-outline-primary">基本情報</a></li>
+                <li><a href="#address-anchor" class="btn btn-outline-primary">所在地</a></li>
+                <li><a href="#station-anchor" class="btn btn-outline-primary">最寄り駅</a></li>
+                <li><a href="#road-anchor" class="btn btn-outline-primary">接道状況</a></li>
+                <li><a href="#law-anchor" class="btn btn-outline-primary">法令制限・地勢</a></li>
+                <li><a href="#note-anchor" class="btn btn-outline-primary">備考・コメント</a></li>
+            </ul>
+        </div>
+
+    {% if back_url %}
+        <form action="{% url 'property_edit_property_location' property_location.oid %}?back_url={{ escaped_back_url }}" method="post">
+    {% else %}
+        <form action="{% url 'property_edit_property_location' property_location.oid %}" method="post">
+    {% endif %}
+            {% csrf_token %}
+
+            {% if form.errors %}
+                <div class="alert alert-danger">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <p class="mb-0">*&nbsp;{{ field.label }}: {{ error }}</p>
+                    {% endfor %}
+                {% endfor %}
+                </div>
+            {% endif %}
+
+           <div class="row py-2">
+                <div class="col col-2"></div>
+                <div class="col col-4 text-center">
+                    <input type="submit" value="保存" class="btn btn-primary d-block mx-auto">
+                </div>
+                <div class="col col-4 text-center">
+                {% if back_url %}
+                    <a href="{% url 'property_property_location' property_location.oid %}?back_url={{ escaped_back_url }}" class="btn btn-secondary">閲覧ページへ戻る</a>
+                {% else %}
+                    <a href="{% url 'property_property_location' property_location.oid %}" class="btn btn-secondary">閲覧ページへ戻る</a>
+                {% endif %}
+                </div>
+                <div class="col col-2"></div>
+            </div>
+
+            <span id="base-anchor" class="anchor-link"></span>
+            <div class="row category-title">
+                <div class="col col-12">【基本情報】</div>
+            </div>
+            <div class="row category-contents">
+                <div class="col col-12">
+                    <div class="row py-1 align-items-center">
+                        <div class="col col-auto col-form-label"><label>所在地ID:</label></div>
+                        <div class="col col-auto col-form-label">{{ property_location.id }}</div>
+                        <div class="col col-auto col-form-label"><label>種別:</label></div>
+                        <div class="col col-auto">{{ form.property_location_type }}</div>
+                        <div class="col col-auto col-form-label d-flex align-items-center">
+                            {{ form.hide_search_map }}
+                            <label class="form-check-label ms-1" for="id_hide_search_map">地図検索非表示</label>
+                        </div>
+                    </div>
+                    <div class="row py-1 align-items-center">
+                        <div class="col col-auto col-form-label"><label>所在地名:</label></div>
+                        <div class="col">{{ form.name }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <span id="address-anchor" class="anchor-link"></span>
+            <div class="row category-title">
+                <div class="col col-12">【所在地】</div>
+            </div>
+            <div class="row category-contents">
+                <div class="col col-12">
+                    <div class="row py-1 align-items-center">
+                        <div class="col col-auto col-form-label"><label>〒</label></div>
+                        <div class="col col-auto">{{ form.postal_code }}</div>
+                        <div class="col col-auto">
+                            <input type="button" value="検索" v-on:click="searchAddress($event)" class="btn btn-info">
+                        </div>
+                    </div>
+                    <div class="row py-1 align-items-center">
+                        <div class="col col-auto col-form-label"><label>都道府県:</label></div>
+                        <div class="col col-auto">{{ form.pref }}</div>
+                        <div class="col col-auto col-form-label"><label>市区町村:</label></div>
+                        <div class="col col-auto">{{ form.city }}</div>
+                    </div>
+                    <div class="row py-1 align-items-center">
+                        <div class="col col-auto col-form-label"><label>住所町域:</label></div>
+                        <div class="col">{{ form.town_address }}</div>
+                    </div>
+                    <div class="row py-1 align-items-center">
+                        <div class="col col-auto col-form-label"><label>番地:</label></div>
+                        <div class="col col-auto">{{ form.house_no }}</div>
+                        <div class="col col-auto col-form-label"><label>棟番号:</label></div>
+                        <div class="col col-auto">{{ form.building_no }}</div>
+                        <div class="col col-auto col-form-label"><label>ポータル町名:</label></div>
+                        <div class="col col-auto">{{ form.town_name }}</div>
+                    </div>
+                    <div class="row py-1 align-items-center">
+                        <div class="col col-auto col-form-label"><label>建物名:</label></div>
+                        <div class="col">{{ form.building_name }}</div>
+                    </div>
+                    <div class="row py-1 align-items-center">
+                        <div class="col col-auto col-form-label"><label>建物名カナ:</label></div>
+                        <div class="col">{{ form.building_kana }}</div>
+                    </div>
+                    <div class="row py-1 align-items-center">
+                        <div class="col col-auto col-form-label"><label>エリア:</label></div>
+                        <div class="col col-auto">{{ form.area }}</div>
+                        <div class="col col-auto col-form-label"><label>小学校区:</label></div>
+                        <div class="col col-auto">{{ form.elementary_school }}</div>
+                        <div class="col col-auto">{{ form.elementary_school_distance }}</div>
+                        <div class="col col-auto col-form-label text-start"><span class="form-text">m</span></div>
+                        <div class="col col-auto col-form-label"><label>中学校区:</label></div>
+                        <div class="col col-auto">{{ form.junior_high_school }}</div>
+                        <div class="col col-auto">{{ form.junior_high_school_distance }}</div>
+                        <div class="col col-auto col-form-label text-start"><span class="form-text">m</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <span id="station-anchor" class="anchor-link"></span>
+            <div class="row category-title">
+                <div class="col col-12">【最寄り駅】</div>
+            </div>
+            <div class="row category-contents">
+                <div class="col col-12">
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 50px;">#</th>
+                                    <th>沿線</th>
+                                    <th>駅</th>
+                                    <th>到着種別</th>
+                                    <th>所要時間</th>
+                                    <th>バス停名</th>
+                                    <th>バス徒歩</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>{{ form.railway1 }}</td>
+                                    <td>{{ form.station1 }}</td>
+                                    <td>{{ form.arrival_type1 }}</td>
+                                    <td><div class="d-flex align-items-center">{{ form.station_time1 }}<span class="ms-1">分</span></div></td>
+                                    <td>{{ form.bus_stop1 }}</td>
+                                    <td><div class="d-flex align-items-center">{{ form.bus_stop_time1 }}<span class="ms-1">分</span></div></td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>{{ form.railway2 }}</td>
+                                    <td>{{ form.station2 }}</td>
+                                    <td>{{ form.arrival_type2 }}</td>
+                                    <td><div class="d-flex align-items-center">{{ form.station_time2 }}<span class="ms-1">分</span></div></td>
+                                    <td>{{ form.bus_stop2 }}</td>
+                                    <td><div class="d-flex align-items-center">{{ form.bus_stop_time2 }}<span class="ms-1">分</span></div></td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>{{ form.railway3 }}</td>
+                                    <td>{{ form.station3 }}</td>
+                                    <td>{{ form.arrival_type3 }}</td>
+                                    <td><div class="d-flex align-items-center">{{ form.station_time3 }}<span class="ms-1">分</span></div></td>
+                                    <td>{{ form.bus_stop3 }}</td>
+                                    <td><div class="d-flex align-items-center">{{ form.bus_stop_time3 }}<span class="ms-1">分</span></div></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="row py-1">
+                        <div class="col col-auto col-form-label"><label>その他交通:</label></div>
+                        <div class="col">{{ form.other_transportation }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <span id="road-anchor" class="anchor-link"></span>
+            <div class="row category-title">
+                <div class="col col-12">【接道状況】</div>
+            </div>
+            <div class="row category-contents">
+                <div class="col col-12">
+                    <div class="row py-1 align-items-center">
+                        <div class="col col-auto col-form-label"><label>接道種別:</label></div>
+                        <div class="col col-auto">{{ form.road_frontage_type }}</div>
+                    </div>
+                    <div class="table-responsive mt-2">
+                        <table class="table table-bordered align-middle text-center">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 80px;">接道</th>
+                                    <th>方角</th>
+                                    <th>道路種別</th>
+                                    <th>幅員 (m)</th>
+                                    <th>接面 (m)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>接道1</td>
+                                    <td>{{ form.road_direction1 }}</td>
+                                    <td>{{ form.road_type1 }}</td>
+                                    <td>{{ form.road_width1 }}</td>
+                                    <td>{{ form.road_frontage1 }}</td>
+                                </tr>
+                                <tr>
+                                    <td>接道2</td>
+                                    <td>{{ form.road_direction2 }}</td>
+                                    <td>{{ form.road_type2 }}</td>
+                                    <td>{{ form.road_width2 }}</td>
+                                    <td>{{ form.road_frontage2 }}</td>
+                                </tr>
+                                <tr>
+                                    <td>接道3</td>
+                                    <td>{{ form.road_direction3 }}</td>
+                                    <td>{{ form.road_type3 }}</td>
+                                    <td>{{ form.road_width3 }}</td>
+                                    <td>{{ form.road_frontage3 }}</td>
+                                </tr>
+                                <tr>
+                                    <td>接道4</td>
+                                    <td>{{ form.road_direction4 }}</td>
+                                    <td>{{ form.road_type4 }}</td>
+                                    <td>{{ form.road_width4 }}</td>
+                                    <td>{{ form.road_frontage4 }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <span id="law-anchor" class="anchor-link"></span>
+            <div class="row category-title">
+                <div class="col col-12">【法令上の制限・地勢】</div>
+            </div>
+            <div class="row category-contents">
+                <div class="col col-12">
+                    <div class="row py-1 align-items-center">
+                        <div class="col col-auto col-form-label"><label>都市計画:</label></div>
+                        <div class="col col-auto">{{ form.city_planning }}</div>
+                        <div class="col col-auto col-form-label"><label>用途地域:</label></div>
+                        <div class="col col-auto">{{ form.zoning }}</div>
+                        <div class="col col-auto col-form-label"><label>用途地域コメント:</label></div>
+                        <div class="col">{{ form.zoning_comment }}</div>
+                    </div>
+                    <div class="row py-1 align-items-center">
+                        <div class="col col-auto col-form-label"><label>建蔽率:</label></div>
+                        <div class="col col-auto d-flex align-items-center">
+                            {{ form.building_coverage_ratio }}<span class="ms-1">%</span>
+                        </div>
+                        <div class="col col-auto col-form-label"><label>建蔽率コメント:</label></div>
+                        <div class="col col-auto">{{ form.building_coverage_ratio_comment }}</div>
+                        <div class="col col-auto col-form-label"><label>容積率:</label></div>
+                        <div class="col col-auto d-flex align-items-center">
+                            {{ form.floor_area_ratio }}<span class="ms-1">%</span>
+                        </div>
+                        <div class="col col-auto col-form-label"><label>容積率コメント:</label></div>
+                        <div class="col col-auto">{{ form.floor_area_ratio_comment }}</div>
+                    </div>
+                    <div class="row py-1 align-items-center">
+                        <div class="col col-auto col-form-label"><label>特別用途地区:</label></div>
+                        <div class="col col-auto">{{ form.special_use_district }}</div>
+                        <div class="col col-auto col-form-label"><label>地勢:</label></div>
+                        <div class="col col-auto">{{ form.terrain }}</div>
+                    </div>
+                    <div class="row py-1">
+                        <div class="col col-auto col-form-label"><label>その他規制:</label></div>
+                        <div class="col">{{ form.other_regulation }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <span id="note-anchor" class="anchor-link"></span>
+            <div class="row category-title">
+                <div class="col col-12">【備考・コメント】</div>
+            </div>
+            <div class="row category-contents">
+                <div class="col col-12">
+                    <div class="row py-1">
+                        <div class="col col-12 col-form-label"><label>所在地備考:</label></div>
+                        <div class="col col-12">{{ form.property_location_note }}</div>
+                    </div>
+                    <div class="row py-1">
+                        <div class="col col-12 col-form-label"><label>周辺環境コメント:</label></div>
+                        <div class="col col-12">{{ form.around_comment }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row py-4">
+                <div class="col col-2"></div>
+                <div class="col col-4 text-center">
+                    <input type="submit" value="保存" class="btn btn-primary d-block mx-auto">
+                </div>
+                <div class="col col-4 text-center">
+                {% if back_url %}
+                    <a href="{% url 'property_property_location' property_location.oid %}?back_url={{ escaped_back_url }}" class="btn btn-secondary">閲覧ページへ戻る</a>
+                {% else %}
+                    <a href="{% url 'property_property_location' property_location.oid %}" class="btn btn-secondary">閲覧ページへ戻る</a>
+                {% endif %}
+                </div>
+                <div class="col col-2"></div>
+            </div>
+
+        </form>
+    </div>
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block page_bottom %}
+    <script type="text/javascript" src="{% static 'property/js/edit_property_location.js' %}"></script>
+    <script type="text/javascript">
+        var app = createEditPropertyLocationVue(
+            "{{ api_key }}",
+            {{ property_location.pref_id | default:0 }},
+            {{ property_location.city_id | default:0 }},
+            "{{ property_location.town_address | default_if_none:'' }}",
+            "{{ property_location.town_name | default_if_none:'' }}",
+            {{ property_location.area_id | default:0 }},
+            {{ property_location.elementary_school_id | default:0 }},
+            {{ property_location.junior_high_school_id | default:0 }},
+            {{ property_location.station1.railway.id | default:0 }},
+            {{ property_location.station1.id | default:0 }},
+            {{ property_location.station2.railway.id | default:0 }},
+            {{ property_location.station2.id | default:0 }},
+            {{ property_location.station3.railway.id | default:0 }},
+            {{ property_location.station3.id | default:0 }}
+        );
+    </script>
+{% endblock %}
