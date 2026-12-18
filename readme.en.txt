@@ -1,31 +1,34 @@
-1. About Reisyworks
-Reisyworks is the collective name for a suite of systems used in the real estate sales industry to register and manage property information. It is primarily intended for real estate sales businesses (both corporate and individual) to manage property information.
+**1. About Reisyworks**
 
-Reisyworks consists of multiple projects, including ReisyworksDB (database setup project) and ReisyworksMGR (vacancy data management project).
+Reisyworks is a suite of systems for registering and managing property information in the real estate sales industry. It is primarily intended for use by real estate sales businesses (both corporations and individuals) to manage property information.
 
-2. About ReisyworksMGR (Vacancy Data Management Project)
-ReisyworksMGR is a project for managing Reisyworks property data. It uses the database built with ReisyworksDB.
+Reisyworks consists of multiple projects, including ReisyworksDB (database setup project) and ReisyworksMGR (real estate sales property data management project).
 
-3. License for ReisyworksMGR
-The source code of this software is copyrighted by Yasuhiro Yamamoto and is available under the terms of the AGPLv3 (with an additional exception clause).
+**2. About ReisyworksMGR (Real Estate Sales Property Data Management Project)**
 
-- Operation and direct modification by end users (no source code disclosure required):
-  End users such as real estate management companies and self-managing property owners (whether individuals, corporations, or organizations) are exempt from the source code disclosure obligation under Section 13 of the AGPLv3 when they directly operate or modify this program themselves—without outsourcing to external parties—for their own business or activities, operating their own websites, or providing information or services to their own customers or users. You can use it with peace of mind.
+ReisyworksMGR is a project for managing property information data within Reisyworks. It uses the database built with ReisyworksDB.
 
-- Modification and operation by contractors, system integrators, etc. under outsourcing agreements (source code disclosure required):
-  When third parties—such as software development companies, contractors, system integrators (SIs), or freelancers—modify, build, or operate this program under contract or outsourcing from an end user (including contract work, outsourced services, setup assistance, feature additions, maintenance, etc.), the exception clause does not apply, and the source code disclosure obligation applies as stipulated by the AGPLv3.
+**3. License for ReisyworksMGR**
 
-- Providing this program itself as a managed service or SaaS (source code disclosure required):
-  When providing or reselling this program itself (or substantially equivalent hosting, SaaS, PaaS, or managed services) as a service to third parties, the exception clause does not apply, and the source code disclosure obligation applies as stipulated by the AGPLv3.
+The source code of this software is the copyrighted work of Yasuhiro Yamamoto and is available under the terms of the AGPLv3 (with an additional exception).
 
-* Note: In the cases above where the disclosure obligation applies, you must obtain a separate commercial license from the copyright holder to be exempt from the obligation to disclose the source code.
+* **Direct Operation and Modification by End Users (No Disclosure Obligation):**
+If an end user—such as a property management company or a self-managing owner (whether an individual, corporation, or organization)—directly operates or modifies this program on their own without outsourcing to an external party, for the purpose of their own business activities, website operation, or providing information or services to their own customers or users, they are exempt from the obligation to disclose source code under Section 13 of the AGPLv3. Please feel free to use it with peace of mind.
+* **Outsourced Modification and Operation by Contractors, System Integrators, etc. (Disclosure Obligation Applies):**
+If a third party—such as a software development company, contractor, system integrator (SIer), or freelancer—modifies, builds, or operates this program on commission from an end user (including contract work, outsourcing, deployment services, feature additions, maintenance, etc.), the exception does not apply, and the source code disclosure obligation applies as stipulated in the AGPLv3.
+* **Providing the Program Itself as a Managed Service / SaaS (Disclosure Obligation Applies):**
+If this program itself (or a substantially equivalent hosting, SaaS, PaaS, or managed service) is provided or resold as a service to third parties, the exception does not apply, and the source code disclosure obligation applies as stipulated in the AGPLv3.
 
-Please refer to the LICENSE file for details and official terms.
+*Note: In the cases above where the disclosure obligation applies, you must obtain a separate commercial license from the copyright holder to be exempt from disclosing the source code.*
 
-4. Operating Environment
+Please refer to the `LICENSE` file for full details and official terms.
+
+**4. Operating Environment**
+
 The development environment is as follows:
-- OS: Ubuntu 24.04
-- Nginx 1.24.0
-- PostgreSQL 16
-- Python 3.12
-- Django 5.2
+
+* OS: Ubuntu 24.04
+* Nginx 1.24.0
+* PostgreSQL 16
+* Python 3.12
+* Django 5.2
