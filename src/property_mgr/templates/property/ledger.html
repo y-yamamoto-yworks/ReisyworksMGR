@@ -277,6 +277,20 @@
                     </div>
                 {% endif %}
 
+                {% if equipments %}
+                <div class="col col-12 py-1">
+                    <span class="fw-bold">設備:</span>
+                    {% for item in equipments %}{% if not forloop.first %}・{% endif %}{{ item.equipment.name }}{% endfor %}
+                </div>
+                {% endif %}
+
+                {% if facilities %}
+                <div class="col col-12 py-1">
+                    <span class="fw-bold">周辺施設:</span>
+                    {% for item in facilities %}{% if not forloop.first %}・{% endif %}{{ item.facility.name }}{% if item.facility_name %}（{{ item.facility_name }}）{% endif %} {{ item.distance }}m{% endfor %}
+                </div>
+                {% endif %}
+
                 {% if property.property_type.is_business %}
                     <div class="col col-12 py-1">
                         <div>

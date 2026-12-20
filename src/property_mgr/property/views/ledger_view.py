@@ -12,7 +12,9 @@ from django.utils.decorators import method_decorator
 from django.views.generic import TemplateView
 
 from company.models import Company
-from property.models import Property, PropertyLocationPicture, PropertyPicture
+from property.models import Property
+from property.models import PropertyLocationFacility, PropertyEquipment
+from property.models import PropertyLocationPicture, PropertyPicture
 
 
 class LedgerView(TemplateView):
@@ -31,6 +33,8 @@ class LedgerView(TemplateView):
         self.property_pictures = None
         self.property_location_pictures = None
         self.pictures = []
+        self.equipments = []
+        self.facilities = []
         super().__init__(**kwargs)
 
     @method_decorator(login_required)
@@ -55,6 +59,16 @@ class LedgerView(TemplateView):
                 ).order_by('priority', 'id').all()
             )
 
+            self.equipments = list(
+                PropertyEquipment.objects.filter(
+                    property_item=self.property,
+                    is_deleted=False,
+                    equipment__isnull=False,
+                )
+                .select_related('equipment')
+                .order_by('priority', 'equipment__priority', 'id')
+            )
+
             if self.property_location:
                 self.property_location_pictures = list(
                     PropertyLocationPicture.objects.filter(
@@ -63,8 +77,19 @@ class LedgerView(TemplateView):
                         is_deleted=False,
                     ).order_by('priority', 'id').all()
                 )
+
+                self.facilities = list(
+                    PropertyLocationFacility.objects.filter(
+                        property_location=self.property_location,
+                        is_deleted=False,
+                        facility__isnull=False,
+                    )
+                    .select_related('facility')
+                    .order_by('priority', 'facility__priority', 'id')
+                )
             else:
                 self.property_location_pictures = []
+                self.facilities = []
 
             combined = [
                 {'item': item, 'is_location': False} for item in self.property_pictures
@@ -93,4 +118,6 @@ class LedgerView(TemplateView):
         context['property_pictures'] = self.property_pictures
         context['property_location_pictures'] = self.property_location_pictures
         context['pictures'] = self.pictures
+        context['equipments'] = self.equipments
+        context['facilities'] = self.facilities
         return context

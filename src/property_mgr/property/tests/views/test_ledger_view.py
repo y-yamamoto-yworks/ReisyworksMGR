@@ -37,3 +37,12 @@ class LedgerViewTest(TestCase):
         prop = response.context['property']
         self.assertEqual(prop.name, 'B表示確認用マンション999号室')
         self.assertEqual(prop.room_no, '999')
+
+        equipments = response.context['equipments']
+        self.assertGreater(len(equipments), 0)
+
+        facilities = response.context['facilities']
+        self.assertEqual(len(facilities), 3)
+        self.assertEqual(facilities[0].facility.name, 'コンビニ')
+        self.assertEqual(facilities[0].facility_name, '○○○○○○○○')
+        self.assertEqual(facilities[0].distance, 180)
