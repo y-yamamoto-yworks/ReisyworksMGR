@@ -1,7 +1,7 @@
 1. About Reisyworks
 Reisyworks is a suite of systems for registering and managing property information in the real estate sales industry. It is primarily intended for real estate sales agencies and agents (both corporations and individuals) to manage their property data.
 
-Reisyworks consists of multiple projects, including ReisyworksDB (a database setup project) and ReisyworksMGR (a property sales data management project).
+Reisyworks consists of multiple projects, including ReisyworksDB (database setup project), ReisyworksMGR (sales property data management project), and ReisyworksAPI (sales property information API project).
 
 A Docker test environment is also available to try it out:
 

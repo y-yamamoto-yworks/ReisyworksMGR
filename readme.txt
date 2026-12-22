@@ -1,7 +1,7 @@
 1.Reisyworksについて
 Reisyworks（レイジーワークス）は売買不動産業において、物件報を登録、管理するための一連のシステムの総称です。主に売買不動産業者（法人および個人）が物件情報を管理するための利用を想定しています。
 
-ReisyworksはReisyworksDB（データベース構築プロジェクト）、ReisyworksMGR（売買物件情報データ管理プロジェクト）など複数のプロジェクトから構成されています。
+ReisyworksはReisyworksDB（データベース構築プロジェクト）、ReisyworksMGR（売買物件情報データ管理プロジェクト）、ReisyworksAPI（売買物件情報APIプロジェクト）など複数のプロジェクトから構成されています。
 
 動作の確認ができるDockerのテスト環境もご用意しています。
 https://github.com/y-yamamoto-yworks/Reisyworks-Docker
