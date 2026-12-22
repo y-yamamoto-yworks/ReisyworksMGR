@@ -41,8 +41,6 @@
                 <div class="row py-1">
                     <div class="col col-3 col-md-2 col-form-label text-end"><label>{{form.post_name.label}}</label></div>
                     <div class="col col-auto">{{ form.post_name }}</div>
-                    <div class="col col-auto col-form-label text-end"><label>{{form.vacancy_name.label}}</label></div>
-                    <div class="col col-auto">{{ form.vacancy_name }}</div>
                 </div>
                 <div class="row py-1">
                     <div class="col col-3 col-md-2 col-form-label text-end"><label>{{ form.priority.label }}</label></div>
@@ -61,6 +59,10 @@
                 <div class="row py-1">
                     <div class="col col-3 col-md-2 col-form-label text-end"><label>{{form.mail.label}}</label></div>
                     <div class="col container-fluid">{{ form.mail }}</div>
+                </div>
+                <div class="row py-1">
+                    <div class="col col-3 col-md-2 col-form-label text-end"><label>{{ form.is_publish_web.label }}</label></div>
+                    <div class="col col-auto col-form-label text-center">{{ form.is_publish_web }}<label class="form-check-label" for="{{ form.is_publish_web.id_for_label }}">WEB公開する</label></div>
                 </div>
                 <div class="row py-1">
                     <div class="col col-3 col-md-2 col-form-label text-end"><label>停止 / 削除</label></div>

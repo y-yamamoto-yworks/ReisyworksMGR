@@ -53,6 +53,7 @@ class DepartmentViewTest(TestCase):
             {
                 'department_name': '部署編集テスト',
                 'priority': '0',
+                'is_publish_web': 'on',
                 'is_stopped': 'off',
                 'is_deleted': 'off',
             },

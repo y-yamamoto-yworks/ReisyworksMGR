@@ -81,6 +81,7 @@ class CreateDepartmentView(FormView):
             data = Department()
             data.department_name = department_name
             data.priority = 100
+            data.is_publish_web = True
             data.created_at = timezone.now()
             data.is_stopped = False
             data.is_deleted = False

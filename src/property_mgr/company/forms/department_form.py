@@ -25,6 +25,7 @@ class DepartmentForm(forms.ModelForm):
             'fax',
             'mail',
             'note',
+            'is_publish_web',
             'is_stopped',
             'is_deleted',
         ]
@@ -37,6 +38,7 @@ class DepartmentForm(forms.ModelForm):
             'fax': _('FAX番号'),
             'mail': _('E-MAIL'),
             'note': _('備考'),
+            'is_publish_web': _('WEB公開'),
             'is_stopped': _('停止'),
             'is_deleted': _('削除'),
         }

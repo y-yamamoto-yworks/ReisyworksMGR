@@ -55,6 +55,7 @@ class StaffViewTest(TestCase):
                 'first_name': 'スタッフ編集',
                 'priority': '0',
                 'department': '2',
+                'is_publish_web': 'on',
                 'is_stopped': 'off',
                 'is_deleted': 'off',
             },

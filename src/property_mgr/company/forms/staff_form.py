@@ -25,6 +25,7 @@ class StaffForm(forms.ModelForm):
             'tel1',
             'tel2',
             'mail',
+            'is_publish_web',
             'is_stopped',
             'is_deleted',
         ]
@@ -37,6 +38,7 @@ class StaffForm(forms.ModelForm):
             'tel1': _('電話番号1'),
             'tel2': _('電話番号2'),
             'mail': _('E-MAIL'),
+            'is_publish_web': _('WEB公開'),
             'is_stopped': _('停止'),
             'is_deleted': _('削除'),
         }

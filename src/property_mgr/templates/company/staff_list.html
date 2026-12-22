@@ -56,14 +56,16 @@
         {% if staffs %}
             <div class="row pb-5">
                 <div class="col col-4 py-2 text-center">スタッフ名</div>
-                <div class="col col-4 py-2 text-center">部署名</div>
+                <div class="col col-3 py-2 text-center">部署名</div>
                 <div class="col col-2 py-2 text-center">表示順</div>
+                <div class="col col-1 py-2 text-center">WEB公開</div>
                 <div class="col col-1 py-2 text-center">停止</div>
                 <div class="col col-1 py-2 text-center">削除</div>
             {% for item in staffs %}
                 <div class="col col-4 py-2"><a href="{% url 'company_staff' item.idb64 %}" target="_blank" rel="noopener noreferrer">{{ item.full_name }}</a></div>
-                <div class="col col-4 py-2">{{ item.department.department_name }}</div>
+                <div class="col col-3 py-2">{{ item.department.department_name }}</div>
                 <div class="col col-2 py-2 text-center">{{ item.priority }}</div>
+                <div class="col col-1 py-2 text-center">{% if item.is_publish_web %}○{% else %}－{% endif %}</div>
                 <div class="col col-1 py-2 text-center">{% if item.is_stopped %}×{% else %}－{% endif %}</div>
                 <div class="col col-1 py-2 text-center">{% if item.is_deleted %}×{% else %}－{% endif %}</div>
             {% endfor %}

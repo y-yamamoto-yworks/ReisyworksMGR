@@ -63,6 +63,10 @@
                     <div class="col container-fluid">{{ form.note }}</div>
                 </div>
                 <div class="row py-1">
+                    <div class="col col-3 col-md-2 col-form-label text-end"><label>{{ form.is_publish_web.label }}</label></div>
+                    <div class="col col-auto col-form-label text-center">{{ form.is_publish_web }}<label class="form-check-label" for="{{ form.is_publish_web.id_for_label }}">WEB公開する</label></div>
+                </div>
+                <div class="row py-1">
                     <div class="col col-3 col-md-2 col-form-label text-end"><label>停止 / 削除</label></div>
                     <div class="col col-auto col-form-label text-center">{{ form.is_stopped }}<label class="form-check-label">{{form.is_stopped.label}}</label></div>
                     <div class="col col-auto col-form-label text-center">{{ form.is_deleted }}<label class="form-check-label">{{form.is_deleted.label}}</label></div>

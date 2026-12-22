@@ -27,6 +27,7 @@ class Department(models.Model):
     fax = models.CharField(_('fax'), db_column='fax', max_length=20, null=True, blank=True)
     mail = models.EmailField(_('mail'), db_column='mail', null=True, blank=True)
     note = models.TextField(_('note'), db_column='note', max_length=2000, null=True, blank=True)
+    is_publish_web = models.BooleanField(_('is_publish_web'), db_column='is_publish_web', db_index=True, default=True)
     created_at = models.DateTimeField(_('created_at'), db_column='created_at', default=timezone.now)
     is_stopped = models.BooleanField(_('is_stopped'), db_column='is_stopped', db_index=True, default=False)
     is_deleted = models.BooleanField(_('is_deleted'), db_column='is_deleted', db_index=True, default=False)

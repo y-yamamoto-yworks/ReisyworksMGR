@@ -98,6 +98,7 @@ class CreateStaffView(FormView):
             data.first_name = first_name
             data.last_name = last_name
             data.priority = 100
+            data.is_publish_web = True
             data.created_at = timezone.now()
             data.is_stopped = False
             data.is_deleted = False

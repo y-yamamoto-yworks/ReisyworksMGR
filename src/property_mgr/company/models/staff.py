@@ -36,6 +36,7 @@ class Staff(models.Model):
     tel1 = models.CharField(_('tel1'), db_column='tel1', max_length=20, null=True, blank=True)
     tel2 = models.CharField(_('tel2'), db_column='tel2', max_length=20, null=True, blank=True)
     mail = models.EmailField(_('mail'), db_column='mail', null=True, blank=True)
+    is_publish_web = models.BooleanField(_('is_publish_web'), db_column='is_publish_web', db_index=True, default=True)
     created_at = models.DateTimeField(_('created_at'), db_column='created_at', default=timezone.now)
     is_stopped = models.BooleanField(_('is_stopped'), db_column='is_stopped', db_index=True, default=False)
     is_deleted = models.BooleanField(_('is_deleted'), db_column='is_deleted', db_index=True, default=False)
