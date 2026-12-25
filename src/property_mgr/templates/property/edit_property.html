@@ -390,6 +390,16 @@
             {{ form.building_rooms }}<span class="ms-1">戸</span>
           </div>
         </div>
+        <div class="row py-1 align-items-center">
+          <div class="col col-auto col-form-label d-flex align-items-center">
+            {{ form.is_inspected }}
+            <label class="form-check-label ms-1" for="id_is_inspected">建物状況調査済</label>
+          </div>
+          <div class="col col-auto col-form-label"><label>調査日:</label></div>
+          <div class="col col-auto">{{ form.inspected_date }}</div>
+          <div class="col col-auto col-form-label"><label>調査コメント:</label></div>
+          <div class="col">{{ form.inspection_comment }}</div>
+        </div>
 
         <div class="row mt-3 mb-1">
           <div class="col col-12 fw-bold text-secondary border-bottom pb-1">売家用情報</div>

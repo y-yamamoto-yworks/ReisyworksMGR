@@ -130,6 +130,8 @@ class CreatePropertyView(FormView):
                 data.allow_trader_picture = False
                 data.is_terraced_house = False
                 data.is_non_rebuildable = False
+                data.is_non_rebuildable = False
+                data.is_inspected = False
                 data.house_parking = False
                 data.is_deleted = False
 

@@ -248,6 +248,16 @@
                         {% if property.building_undergrounds > 0 %}（地下 {{ property.building_undergrounds }} 階）{% endif %}
                         {% if property.property_type.is_condo and property.room_floor %} / 所在階: {{ property.room_floor }} 階{% endif %}
                     </div>
+                    <div class="col col-6 py-1">
+                        <span class="fw-bold">建築確認:</span>
+                        {{ property.building_permit.name|default:'-----' }}
+                        {% if property.building_permit_no %}<span>（確認番号: {{ property.building_permit_no }}）</span>{% endif %}
+                    </div>
+                    <div class="col col-6 py-1">
+                        <span class="fw-bold">建物状況調査:</span>
+                        {% if property.is_inspected %}実施済（{{ property.inspected_date|default:'-----' }}）{% else %}未実施{% endif %}
+                        {% if property.inspection_comment %}<span class="ms-2">（{{ property.inspection_comment }}）</span>{% endif %}
+                    </div>
                 {% endif %}
 
                 {% if property.property_type.is_house or property.property_type.is_business %}

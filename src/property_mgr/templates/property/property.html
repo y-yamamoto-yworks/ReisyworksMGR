@@ -190,6 +190,10 @@
                                 <span class="nowrap"><label>建築確認:</label>{{ property.building_permit.name | default_if_none:'-----' }}</span>
                                 {% if property.building_permit_no %}<span class="nowrap"><label>確認番号:</label>{{ property.building_permit_no }}</span>{% endif %}
                             </div>
+                            <div>
+                                <span class="nowrap"><label>建物状況調査:</label>{% if property.is_inspected %}実施済（{{ property.inspected_date|default:'-----' }}）{% else %}未実施{% endif %}</span>
+                                {% if property.inspection_comment %}<span class="nowrap">（{{ property.inspection_comment }}）</span>{% endif %}
+                            </div>
                             {% if property.house_parking_comment %}
                             <div><label>戸建駐車場コメント:</label></div>
                             <div>{{ property.house_parking_comment | linebreaksbr }}</div>

@@ -184,6 +184,9 @@ class Property(models.Model):
     building_permit = models.ForeignKey(BuildingPermit, db_column='building_permit_id', related_name='properties', on_delete=models.PROTECT, default=0)
     building_permit_no = models.CharField(_('building_permit_no'), db_column='building_permit_no', max_length=100, null=True, blank=True)
     is_non_rebuildable = models.BooleanField(_('is_non_rebuildable'), db_column='is_non_rebuildable', default=False)
+    is_inspected = models.BooleanField(_('is_inspected'), db_column='is_inspected', db_index=True, default=False)
+    inspected_date = models.CharField(_('inspected_date'), db_column='inspected_date', max_length=10, db_index=True, null=True, blank=True)
+    inspection_comment = models.CharField(_('inspection_comment'), db_column='inspection_comment', max_length=100, null=True, blank=True)
 
     layout_type = models.ForeignKey(LayoutType, db_column='layout_type_id', related_name='properties', db_index=True, on_delete=models.PROTECT, default=0)
     western_style_room1 = models.DecimalField(_('western_style_room1'), db_column='western_style_room1', default=0, max_digits=5, decimal_places=2)

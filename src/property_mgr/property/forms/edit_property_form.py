@@ -5,6 +5,7 @@ Encoding: UTF-8
 Copyright (C) 2026 Yasuhiro Yamamoto
 """
 
+import re
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
@@ -100,6 +101,9 @@ class EditPropertyForm(forms.ModelForm):
             'building_permit',
             'building_permit_no',
             'is_non_rebuildable',
+            'is_inspected',
+            'inspected_date',
+            'inspection_comment',
             'layout_type',
             'western_style_room1',
             'western_style_room2',
@@ -262,6 +266,9 @@ class EditPropertyForm(forms.ModelForm):
             'building_permit': _('建築確認'),
             'building_permit_no': _('建築確認番号'),
             'is_non_rebuildable': _('再建築不可フラグ'),
+            'is_inspected': _('建物状況調査済フラグ'),
+            'inspected_date': _('建物状況調査日'),
+            'inspection_comment': _('建物状況調査コメント'),
 
             'layout_type': _('間取種別'),
             'western_style_room1': _('洋室詳細1'),
@@ -350,6 +357,8 @@ class EditPropertyForm(forms.ModelForm):
         self.fields['department'].widget.attrs['v-model'] = 'department'
         self.fields['staff'].widget = forms.HiddenInput()
         self.fields['staff'].widget.attrs['v-model'] = 'staff'
+        self.fields['reins_register_date'].widget = forms.DateInput(attrs={"type": "date"}, format=['%Y-%m-%d'])
+        self.fields['inspected_date'].widget = forms.DateInput(attrs={"type": "date"}, format=['%Y-%m-%d'])
 
         for name in [
             'status_note',
@@ -373,3 +382,17 @@ class EditPropertyForm(forms.ModelForm):
                 field.widget.attrs['class'] = 'form-select'
             elif not isinstance(field.widget, forms.HiddenInput):
                 field.widget.attrs['class'] = 'form-control'
+
+    def clean_reins_register_date(self):
+        target_date = self.cleaned_data.get('reins_register_date')
+        if target_date:
+            if not re.match(r'^\d{4}-\d{2}-\d{2}$', target_date):
+                raise forms.ValidationError('日付はyyyy-mm-ddの形式で入力してください。')
+        return target_date
+
+    def clean_inspected_date(self):
+        target_date = self.cleaned_data.get('inspected_date')
+        if target_date:
+            if not re.match(r'^\d{4}-\d{2}-\d{2}$', target_date):
+                raise forms.ValidationError('日付はyyyy-mm-ddの形式で入力してください。')
+        return target_date
